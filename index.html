@@ -1305,7 +1305,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")$("#lb").hidden=true});
 route();
 const rerender=()=>{const a=document.activeElement;if(/^#(prayer|parents|plan)$/.test(location.hash)&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(location.hash==="#teacher"&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;route.keep=true;route()};
 const FB_CFG={apiKey:"AIzaSyDw8U96OG6vitXZEKuPlls0I3hXyRUObtU",authDomain:"goodfruit-happyschool.firebaseapp.com",databaseURL:"https://goodfruit-happyschool-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"goodfruit-happyschool",storageBucket:"goodfruit-happyschool.firebasestorage.app",messagingSenderId:"234716599991",appId:"1:234716599991:web:45542bc9faba866e9c1f32"};
-const TEACHERS=["mnbvv1669181@gmail.com"].map(x=>x.toLowerCase());
+const TEACHERS=["mnbvv21669181@gmail.com"].map(x=>x.toLowerCase());
 const PGN={home:"홈",week:"이번 주",game:"게임 중",chant:"말씀 녹음",shop:"상점",boss:"보스 배틀",show:"자랑대회",mytree:"내 나무",prayer:"기도 나무",awards:"시상식",parents:"부모님",teacher:"교사 화면",plan:"연간 계획",year:"12성품"};
 function devId(){let d="";try{d=localStorage.getItem("gf-dev")||""}catch(e){}if(!/^k[a-z0-9]{8,20}$/.test(d)){d="k"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem("gf-dev",d)}catch(e){}}return d}
 const hkey=()=>{const c=cur();return "gf-h-"+key(c.m,c.w)};
