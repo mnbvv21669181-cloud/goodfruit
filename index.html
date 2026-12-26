@@ -327,6 +327,7 @@ h1 .spk,h2 .spk{width:40px;height:40px}h1 .spk svg,h2 .spk svg{width:22px;height
 .hk.tf .flag{width:30px;height:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}.hk.tf.me .hb{background:#2ecc71;color:#fff}
 .st-check{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.st-check span{padding:4px 10px;border-radius:999px;background:#f1f3f2;font-size:14px}.st-check span.ok{background:#d9f5e3;color:#1f8a4c;font-weight:700}
 #stTeam h4{margin:14px 0 6px}.ab-list{margin:0 0 6px}.win-team{text-align:center;font-family:Jua;font-size:clamp(22px,3.4vw,36px);margin:0 0 14px}
+.vko{margin:4px 0 10px;font-size:16px;color:#5b6b62;line-height:1.5}
 .lock-tease{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;border:1.5px dashed #c9b9a6;color:#8a7560;font-size:15px;background:#fbf7f1}.lock-tease svg{width:18px;height:18px;flex:none}.boss-card{position:relative}.bc-new{position:absolute;top:-8px;left:12px;background:#e63b2e;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.5px}
 .subnav{background:var(--hero);border-bottom:1px solid var(--line)}.subnav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 18px;scrollbar-width:none}.subnav .wrap::-webkit-scrollbar{display:none}
 .subnav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;white-space:nowrap;font-size:15px;border:1px solid var(--line);background:var(--bg)}.subnav a.on{background:var(--leaf);color:#fff;border-color:var(--leaf)}
@@ -522,7 +523,7 @@ const key=(m,w)=>"m"+(m+1)+"-w"+w;
 const sundays=m=>{const a=[];const d=new Date(YEAR,m,1);while(d.getDay())d.setDate(d.getDate()+1);while(d.getMonth()===m){a.push(new Date(d));d.setDate(d.getDate()+7)}return a};
 const fmt=d=>(d.getMonth()+1)+"월 "+d.getDate()+"일";
 let S={override:"",notice:""},HW={},PH=[],SH=[],PLO={},db=null,assets=null,dl=null,isT=null;
-let RK=[],RKALL=null,rkTab="w",trOpen=false,hillMode="k",CHEERS=[],TMSG={},SLOG=[],STAFFTM="",stTeamView="";
+let BANS=[],banOff=null,RK=[],RKALL=null,rkTab="w",trOpen=false,hillMode="k",CHEERS=[],TMSG={},SLOG=[],STAFFTM="",stTeamView="";
 const TEAMS=[{id:"t1",n:"정직",k:"1조",c:"#1593d4",g:"유치부·1학년"},{id:"t2",n:"절제",k:"2조",c:"#3f4fb0",g:"2·3학년"},{id:"t3",n:"친절",k:"3조",c:"#17a398",g:"4학년"},{id:"t4",n:"용기",k:"4조",c:"#e2412f",g:"5학년"},{id:"t5",n:"인내",k:"5조",c:"#6f9a2a",g:"5학년"},{id:"t6",n:"멘토",k:"조",c:"#8e6bd1",g:"6학년"}];
 const teamOf=id=>TEAMS.find(t=>t.id===id);const teamName=t=>t?(t.id==="t6"?"멘토조":`${t.n}(${t.k})`):"";
 function getTeam(){try{return localStorage.getItem("gf-team")||""}catch(e){return""}}
@@ -538,12 +539,16 @@ function wk(m,w){const W=w>4?CEL:M[m].w[w-1];const x=HW[key(m,w)]||{};return{t:W
 function ttsSay(txt,done){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(txt);if(done){let fin=false;const f=()=>{if(!fin){fin=true;done()}};u.onend=f;u.onerror=f;setTimeout(f,txt.split(/\s+/).length*650+2500)}u.lang="en-US";const vs=s.getVoices().filter(v=>/^en[-_](US|GB|AU|CA)/i.test(v.lang));const kid=vs.find(v=>/\bAna\b|Child|Kid|Junior/i.test(v.name));const nat=["Natural","Neural","Premium","Enhanced"];const pref=["Samantha","Ava","Allison","Jenny","Aria","Google US English","Susan","Karen","Zira"];const v=kid||vs.find(x=>/^en[-_]US/i.test(x.lang)&&nat.some(n=>x.name.includes(n)))||pref.map(n=>vs.find(x=>x.name.includes(n))).find(Boolean)||vs[0];if(v)u.voice=v;u.rate=kid?.95:.92;u.pitch=kid?1:1.1;s.speak(u)}catch(e){toast("이 기기에서는 음성 듣기가 지원되지 않아요");if(done)done()}}
 const VC={};let vAudio=null;
 const vKey=t=>"v"+hashStr(String(t).trim().toLowerCase().replace(/\s+/g," "));
+const VKO=["서로 거짓말하지 마세요.","하나님이 먼저 우리를 사랑하셨기 때문에, 우리도 사랑해요.","무슨 일이든 마음을 다해 해요.","주님이 나를 용서하신 것처럼, 나도 용서해요.","아버지와 어머니를 공경하세요.","서로 친절하고 따뜻하게 대해요.","듣기는 빨리 하고, 말하기는 천천히 해요.","강하고 담대하세요.","사랑은 오래 참고, 사랑은 친절해요.","주님 앞에서 겸손하세요.","주님께 감사하세요. 주님은 좋으신 분이에요.","주님은 좋으신 분이에요."];
+const vko=x=>VKO[M.indexOf(x)]||"";
+const ORD={1:"First",2:"Second",3:"Third"};
+function refSpeak(r){r=String(r||"").replace(/^([123]) /,(m,n)=>ORD[n]+" ");return r.replace(/(\d+):(\d+)-(\d+)/,"chapter $1, verses $2 to $3").replace(/(\d+):(\d+)/,"chapter $1, verse $2")}
+const vref=x=>x.v+" "+refSpeak(x.r);
 const wkNow=()=>{const c=cur();return key(c.m,c.w)};
 let sayQ=[],sayBusy=false,sayTok=0;
 function sayNext(tok){if(tok!==sayTok)return;sayBusy=false;const n=sayQ.shift();if(n)sayNow(n)}
 function sayNow(txt){const tok=++sayTok;sayBusy=true;const done=()=>sayNext(tok);try{speechSynthesis.cancel()}catch(e){}if(vAudio){try{vAudio.onended=null;vAudio.pause()}catch(e){}vAudio=null}const k=vKey(txt),play=a=>{const au=new Audio(a);vAudio=au;au.onended=done;au.onerror=()=>ttsSay(txt,done);au.play().catch(()=>ttsSay(txt,done))};
- if(VC[k]){play(VC[k]);return}if(VC[k]===null||!db){ttsSay(txt,done);return}
- db.doc("voices/"+k).get().then(d=>{if(tok!==sayTok)return;VC[k]=d.exists&&d.data().a?d.data().a:null;VC[k]?play(VC[k]):ttsSay(txt,done)}).catch(()=>{VC[k]=null;if(tok===sayTok)ttsSay(txt,done)})}
+ ttsSay(txt,done)}
 const say=(txt,after)=>{if(after&&sayBusy){sayQ.push(txt);return}sayQ=[];sayNow(txt)};
 const phrasesOf=m=>{const x=M[m];return [x.e,x.d,x.v,x.ch,...x.w.map(w=>w[0])].filter(Boolean)};
 function voicePrefetch(){if(!db)return;const m=cur().m;db.collection("voices").where("m","==",m).get().then(q=>{q.docs.forEach(d=>{VC[d.id]=d.data().a||null});phrasesOf(m).forEach(t=>{const k=vKey(t);if(!(k in VC))VC[k]=null})}).catch(()=>{})}
@@ -578,7 +583,7 @@ function week(m,w){week.last=[m,w];const x=M[m],W=wk(m,w),c=cur(),k=key(m,w);let
  </div></section>
  <section class="band" style="--c:${x.c}"><div class="wrap">
  <div class="grid2">
- <div class="box"><h3>이달의 말씀 Memory Verse</h3><p class="verse nospk">“${esc(x.v)}”</p><div class="ref">${x.r}</div><button class="say" data-say="${esc(x.v+" "+x.r.replace(":"," "))}">영어로 듣기</button></div>
+ <div class="box"><h3>이달의 말씀 Memory Verse</h3><p class="verse nospk">“${esc(x.v)}”</p><div class="ref">${x.r}</div><p class="vko">${esc(vko(x))}</p><button class="say" data-say="${esc(x.v+" "+x.r.replace(":"," "))}">영어로 듣기</button></div>
  <div class="box"><h3>함께 외쳐요 Say It Together</h3><p class="chant nospk">${esc(x.ch)}</p><p class="muted">손동작과 함께 크게! 등교 전, 잠자기 전에 가족이 함께 외쳐요.</p><button class="say" data-say="${esc(x.ch)}">영어로 듣기</button></div>
  </div>
  <div class="box sermon" style="margin-top:18px"><div class="muted">이번 주 설교 · ${esc(W.r)}</div><div class="t">${esc(W.t)}</div><p style="font-size:18px;margin:8px 0 0">${esc(W.p)}</p>${W.note?`<p class="muted" style="margin-top:8px">선생님 한마디: <span id="note"></span></p>`:""}</div>
@@ -597,7 +602,7 @@ function week(m,w){week.last=[m,w];const x=M[m],W=wk(m,w),c=cur(),k=key(m,w);let
   if(b.checked){const p=petGet();p.ck=p.ck||{};let lv=false;if(!p.ck[k+"-"+b.dataset.i]){p.ck[k+"-"+b.dataset.i]=1;petSet(p);lv=addXP(10,"실천 체크",true)}
   if(Object.values(done).filter(Boolean).length===x.cl.length){const q=petGet();q.wk=q.wk||{};if(!q.wk[k]){q.wk[k]=1;petSet(q);lv=addXP(30,"이번 주 미션 완료",true)||lv;bossHit(25,"이번 주 실천 미션")}celebrate(m,lv)}else if(lv)levelUp()}});
  gallery($("#wkPh"),PH.filter(p=>p.week===k),"아직 올라온 사진이 없어요.");
- if(!route.keep&&week.auto!==k){week.auto=k;setTimeout(()=>{say(x.e,true);say(x.v,true)},400)}
+ if(!route.keep&&week.auto!==k){week.auto=k;setTimeout(()=>say(vref(x),true),400)}
 }
 
 function month(m){const x=M[m],c=cur();
@@ -625,7 +630,7 @@ function photos(){app.innerHTML=`<section class="band"><div class="wrap"><h2>활
 function weekOptions(sel){let o="";M.forEach((x,m)=>sundays(m).forEach((d,i)=>{const k=key(m,i+1);o+=`<option value="${k}"${k===sel?" selected":""}>${m+1}월 ${i<4?(i+1)+"주":"축제 주"} (${fmt(d)}) · ${x.k}</option>`}));return o}
 function teacher(){if(!assets){app.innerHTML=`<section class="band"><div class="wrap"><div class="empty">교사(편집자)만 쓸 수 있는 화면이에요.</div></div></section>`;return}
  const c=cur(),ck=key(c.m,c.w);
- app.innerHTML=`<section class="band tp"><div class="wrap"><h2>교사 화면</h2><p class="muted">여기서 바꾼 내용은 아이들과 부모님 화면에 바로 반영돼요.</p><div class="box" style="margin-bottom:14px"><h3>지금 접속 중 <span id="onCnt" class="muted"></span></h3><div id="onlineT" class="ol-list"></div></div><div class="box" style="margin-bottom:14px"><h3>아이들 기록 <span class="muted" style="font-size:14px">(최근 접속 순)</span></h3><div id="kidsT" class="scroll"></div></div>
+ app.innerHTML=`<section class="band tp"><div class="wrap"><h2>교사 화면</h2><p class="muted">여기서 바꾼 내용은 아이들과 부모님 화면에 바로 반영돼요.</p><div class="box" style="margin-bottom:14px"><h3>지금 접속 중 <span id="onCnt" class="muted"></span></h3><div id="onlineT" class="ol-list"></div></div><div class="box" style="margin-bottom:14px"><h3>아이들 기록 <span class="muted" style="font-size:14px">(최근 접속 순)</span></h3><div id="kidsT" class="scroll"></div></div><div class="box" style="margin-bottom:14px"><h3>퇴출한 사람</h3><div id="banT"></div></div>
  <div class="grid2">
  <div class="box"><h3>활동사진 올리기</h3><label for="upW">어느 주 사진인가요?</label><select id="upW">${weekOptions(ck)}</select><label for="upC">사진 설명 (선택)</label><input type="text" id="upC" placeholder="예: 노아 방주 만들기 활동"><label for="upF">사진 선택 (여러 장 가능)</label><input type="file" id="upF" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div class="row"><button class="btn" id="upB">올리기</button><span id="upS" class="ok"></span></div></div>
  <div class="box"><h3>이번 주 예배 암호</h3><p>예배 끝에 아이들에게 알려 주세요. 입력하면 캐릭터 점수 +50이에요.</p><p class="en" style="font-size:34px;color:var(--c);margin:0">${weekCode(ck)}</p><p class="muted">${M[c.m].k} · ${c.m+1}월 ${c.w>4?"축제 주":c.w+"주"} 암호 (주마다 자동으로 바뀌어요)</p></div>
@@ -913,9 +918,9 @@ function petRender(){const el=document.getElementById("petCard");if(!el)return;s
   <div class="hud"><span class="chip lv"><i>${IC.star}</i>Lv.${L+1} ${LV[L][1]}</span><span class="chip"><i class="ci">${IC.coin}</i><b>${p.coins??xp}</b></span><span class="chip"><i class="ci">${IC.fire}</i><b>${p.streak||1}</b>일 연속</span></div>
   <div class="stage hill-stage"><div id="rankHill" class="hill-in"></div><button class="me-mini" id="petG" aria-label="내 캐릭터와 이야기하기"><span class="me-tag" id="meTag" style="top:${Math.max(0,((3+96*(1-[.84,.88,.92,.96,1,1,1][L]))/102)*100-9)}%">나</span><svg viewBox="14 8 72 102" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g class="av-bob">${goodieG(x.c,L,p.eq)}</g></svg></button></div>
   <div class="qbox"><div id="teamBox"></div><div class="qhead"><h2>오늘의 모험</h2><span class="ring" style="--p:${qDone/3*100}%"><span><b>${qDone}</b>/3</span></span></div>
-  ${q("q1","#game","game","오늘의 게임",GAMES[gameIdx()].n,"+20",d.game,"Let's play a Bible game!")}
-  ${q("q2","#chant","mic","말씀 녹음하기","말씀 따라 말하기","+10",d.chant,"Listen and say the memory verse!")}
-  ${q("q3","#week","heart","집에서 실천 미션",`이번 주 ${cl}/${x.cl.length}`,"+10",cl===x.cl.length,"Let's live it out at home!")}
+  ${q("q1","#game","game","오늘의 게임",GAMES[gameIdx()].n,"+20",d.game)}
+  ${q("q2","#chant","mic","말씀 녹음하기","말씀 따라 말하기","+10",d.chant)}
+  ${q("q3","#week","heart","집에서 실천 미션",`이번 주 ${cl}/${x.cl.length}`,"+10",cl===x.cl.length)}
   ${tmBox()}</div>
   <div class="pet-bub"><b class="en" id="petE"></b><span id="petK"></span></div>
   <div class="xpbar"><div class="prog"><i style="width:${pct}%"></i></div><span>${next?`다음 단계 <b>‘${next[1]}’</b>까지 ${next[0]-xp}점`:"최고 단계 달성!"}</span></div>
@@ -1066,14 +1071,14 @@ function gamePage(){const ti=gameIdx(),td=dstr(new Date()),p=petGet(),done=p.d&&
  <div class="gm-box" style="--c:${x.c}"><div class="gm-head"><b>${G.n}</b><span class="muted">${G.d}${g===ti?(done?" · 오늘 보상 받음":" · 오늘의 게임 +20"):" · 연습"}</span></div><div id="gArea"></div></div></div></section>`;
  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gamePlay=+b.dataset.g;gamePage()});
  ({puzzle:gPuzzle,match:gMatch,quiz:gQuiz,blank:gBlank})[G.id]($("#gArea"),x,()=>gWin(g===ti));
- if(G.id==="puzzle"||G.id==="blank")setTimeout(()=>{if(location.hash==="#game")say(x.v,true)},400)}
+ if(G.id==="puzzle"||G.id==="blank")setTimeout(()=>{if(location.hash==="#game")say(vref(x),true)},400)}
 function gWin(isToday){const a=$("#gArea"),td=dstr(new Date()),q=petGet();let msg="연습 성공! 아주 잘했어요.";
  if(isToday){q.d=q.d&&q.d.date===td?q.d:{date:td};if(!q.d.game){q.d.game=1;q.games=(q.games||0)+1;petSet(q);addXP(20,"오늘의 게임");bossHit(5,"오늘의 게임");msg="오늘의 게임 완료! +20점, 코인 +20"}else msg="오늘 보상은 이미 받았어요. 그래도 최고예요!"}
  const P=petGet();a.insertAdjacentHTML("beforeend",`<div class="gm-win"><div class="gm-pal">${goodie(M[cur().m].c,lvOf(P.xp||0),P.eq)}</div><h3 class="en nospk">Great job!</h3><p></p><div class="row" style="justify-content:center"><button class="btn sm" id="gAgain">다시 하기</button><a class="btn sm ghost" href="#home">내 캐릭터 보기</a></div></div>`);
  a.querySelector(".gm-win p").textContent=msg;say("Great job!",true);a.querySelector("#gAgain").onclick=()=>gamePage()}
 function gPuzzle(el,x,win){const words=x.v.split(" ");let pos=0;
- el.innerHTML=`<p class="muted">${x.r} · 말씀을 듣고 순서대로 눌러 봐요.</p><div class="gm-slot" id="gSlot"></div><div class="gm-words">${shuf(words.map((w,i)=>({w,i}))).map(o=>`<button class="gm-w" data-i="${o.i}"></button>`).join("")}</div><button class="say" id="gHear">말씀 듣기</button>`;
- el.querySelectorAll(".gm-w").forEach(b=>{b.textContent=words[b.dataset.i];b.onclick=()=>{if(b.textContent===words[pos]){const sp=document.createElement("span");sp.textContent=words[pos];$("#gSlot").appendChild(sp);if(pos<words.length-1)say(words[pos].replace(/[^A-Za-z']/g,""));b.disabled=true;b.classList.add("used");pos++;if(pos===words.length){say(x.v);setTimeout(win,600)}}else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}}});
+ el.innerHTML=`<p class="muted">${x.r} · 말씀을 듣고 순서대로 눌러 봐요.</p><p class="vko" style="margin-top:0">${esc(vko(x))}</p><div class="gm-slot" id="gSlot"></div><div class="gm-words">${shuf(words.map((w,i)=>({w,i}))).map(o=>`<button class="gm-w" data-i="${o.i}"></button>`).join("")}</div><button class="say" id="gHear">말씀 듣기</button>`;
+ el.querySelectorAll(".gm-w").forEach(b=>{b.textContent=words[b.dataset.i];b.onclick=()=>{if(b.textContent===words[pos]){const sp=document.createElement("span");sp.textContent=words[pos];$("#gSlot").appendChild(sp);if(pos<words.length-1)say(words[pos].replace(/[^A-Za-z']/g,""));b.disabled=true;b.classList.add("used");pos++;if(pos===words.length){say(vref(x));setTimeout(win,600)}}else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}}});
  el.querySelector("#gHear").onclick=()=>say(x.v)}
 function gMatch(el,x,win){const cm=cur().m,pick=[cm,...shuf(M.map((_,i)=>i).filter(i=>i!==cm)).slice(0,5)];
  const cards=shuf(pick.flatMap(i=>[{i,t:"e"},{i,t:"k"}]));let open=[],got=0,lock=false;
@@ -1091,12 +1096,12 @@ function gQuiz(el,x,win){const c=cur(),W=wk(c.m,Math.min(c.w,4)),others=M.filter
   el.querySelectorAll(".qz-o").forEach(b=>{b.textContent=t.o[b.dataset.i];b.onclick=()=>{if(n===2&&b.textContent!==t.a){say(x.ch.replace(t.a,b.textContent));b.classList.remove("no");void b.offsetWidth;b.classList.add("no");return}if(b.textContent===t.a){b.classList.add("ok");say(n===2?x.ch:n===1?x.e:t.a);setTimeout(()=>{n++;n<3?draw():win()},900)}else{if(/[A-Za-z]/.test(b.textContent))say(b.textContent);b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}}})};draw()}
 function gBlank(el,x,win){const kw=keyWord(x.v),pool=shuf(M.filter(m=>m!==x).flatMap(m=>m.v.split(" ").map(w=>w.replace(/[^A-Za-z']/g,"")).filter(w=>w.length>2&&w.toLowerCase()!==kw.toLowerCase()))).filter((w,i,a)=>a.indexOf(w)===i);
  const opts=shuf([kw,...pool.slice(0,3)]);
- el.innerHTML=`<p class="muted">${x.r}</p><p class="gm-q en nospk" id="gB"></p><div class="qz">${opts.map((o,i)=>`<button class="qz-o" data-i="${i}"></button>`).join("")}</div><p class="muted" style="margin-top:8px">단어를 누르면 그 단어를 넣어서 말씀을 읽어 줘요. 잘 듣고 맞는 말을 골라요!</p>`;
+ el.innerHTML=`<p class="muted">${x.r}</p><p class="gm-q en nospk" id="gB"></p><p class="vko">${esc(vko(x))}</p><div class="qz">${opts.map((o,i)=>`<button class="qz-o" data-i="${i}"></button>`).join("")}</div><p class="muted" style="margin-top:8px">단어를 누르면 그 단어를 넣어서 말씀을 읽어 줘요. 잘 듣고 맞는 말을 골라요!</p>`;
  $("#gB").textContent=x.v.replace(kw,"____");
  let fin=false,rt=null;const blank=x.v.replace(kw,"____");
  el.querySelectorAll(".qz-o").forEach(b=>{b.textContent=opts[b.dataset.i];b.onclick=()=>{if(fin)return;const w=b.textContent,sent=x.v.replace(kw,w),g=$("#gB");clearTimeout(rt);
   g.innerHTML="";const [a,c]=blank.split("____");g.append(a);const sp=document.createElement("span");sp.className="gb-w"+(w===kw?" ok":" no");sp.textContent=w;g.append(sp,c);
-  if(w===kw){fin=true;b.classList.add("ok");say(x.v);win()}else{say(sent);b.classList.remove("no");void b.offsetWidth;b.classList.add("no");rt=setTimeout(()=>{if(!fin)g.textContent=blank},sent.split(" ").length*450+900)}}})}
+  if(w===kw){fin=true;b.classList.add("ok");say(vref(x));win()}else{say(sent);b.classList.remove("no");void b.offsetWidth;b.classList.add("no");rt=setTimeout(()=>{if(!fin)g.textContent=blank},sent.split(" ").length*450+900)}}})}
 
 const awardsOpen=()=>{const d=new Date();return d.getFullYear()>YEAR||(d.getFullYear()===YEAR&&d.getMonth()===11&&d.getDate()>=26)};
 function subNav(cur){const p=petGet(),L=lvOf(p.xp||0),dec=awardsOpen();
@@ -1115,7 +1120,7 @@ function letterWire(){const el=document.getElementById("letter");if(!el)return;c
  const g=document.getElementById("bdGift");if(g)g.onclick=()=>{const p=petGet();p.own=p.own||{};p.own.gf_cake=1;p.own.gf_bdhat=1;p.eq=p.eq||{};p.eq.head="gf_bdhat";p.eq.prop="gf_cake";p.bdy=new Date().getFullYear();petSet(p);say("Happy birthday!");addXP(50,"생일 선물")}}
 function onboard(){let st=0;const el=$("#cele"),c=cur(),x=M[c.m];
  const steps=[()=>`<h2>안녕하세요! 누구인가요?</h2><div class="row" style="justify-content:center;gap:12px"><button class="btn big" id="obNext">학생이에요</button><button class="btn big ghost" id="obT" style="background:#fff;color:#1f6b47">선생님이에요</button></div><p style="font-size:15px;color:#d7ecdd">선생님은 이름과 교사 코드를 넣으면 교사 기능이 열려요.</p>`,()=>`<h2>해피스쿨에 온 걸 환영해!</h2><p style="font-size:19px">나만의 캐릭터를 만들어 보자. 먼저 이름을 알려 줘!</p><div class="row" style="justify-content:center"><input id="obName" type="text" maxlength="12" placeholder="내 이름" style="padding:12px 14px;border-radius:14px;border:0;font-size:18px;max-width:220px"><button class="btn" id="obNext">다음</button></div>`,
- ()=>`<h2>우리 조는 어디야?</h2><div class="ob-teams">${TEAMS.map(t=>`<button class="obt${getTeam()===t.id?" on":""}" data-tm="${t.id}" style="--c:${t.c}"><b>${teamName(t)}</b><small>${t.g}</small></button>`).join("")}</div><p style="font-size:15px;color:#d7ecdd">잘 모르겠으면 선생님께 물어봐요. 나중에 바꿀 수도 있어요.</p><div class="row" style="justify-content:center"><button class="btn" id="obNext">다음</button></div>`,
+ ()=>`<h2>우리 조는 어디야?</h2><div class="ob-teams">${TEAMS.map(t=>`<button class="obt${getTeam()===t.id?" on":""}" data-tm="${t.id}" style="--c:${t.c}"><b>${teamName(t)}</b><small>${t.g}</small></button>`).join("")}</div><p style="font-size:15px;color:#d7ecdd">잘 모르겠으면 선생님께 물어봐요. 잘못 골랐으면 선생님이 바꿔 줄 수 있어요.</p><div class="row" style="justify-content:center"><button class="btn" id="obNext">다음</button></div>`,
  ()=>`<h2>남자야, 여자야?</h2><div class="ob-look">${lookPanel("ob")}</div><p style="font-size:15px;color:#d7ecdd">머리 모양, 머리색, 옷은 코인을 모아서 ‘캐릭터 → 상점 → 내 모습’에서 살 수 있어요.</p><div class="row" style="justify-content:center"><button class="btn" id="obNext">다음</button></div>`,
  ()=>`<h2>매일 3개만 하면 돼!</h2><ol class="ob-list"><li><b>오늘의 게임</b> 날마다 바뀌는 말씀 게임</li><li><b>말씀 녹음하기</b> 외울 성경 말씀을 영어로 말하고 점수 받기</li><li><b>집에서 실천 미션</b> 이번 주 성품대로 살아 봐요</li></ol><div class="row" style="justify-content:center"><button class="btn" id="obNext">다음</button></div>`,
  ()=>`<h2>코인으로 꾸며 봐!</h2><p style="font-size:19px">할 일을 하면 코인이 쌓여요. 코인으로 옷, 모자, 집, 그리고 <b>하나님의 전신갑주</b>를 모아 입어요. 주일 예배에서 듣는 <b>예배 암호</b>를 넣으면 코인 50개!</p><div class="row" style="justify-content:center"><button class="btn" id="obNext">시작하기</button></div>`];
@@ -1185,11 +1190,11 @@ function chantScore(target,heard,conf){const T=normW(target),H=normW(heard);if(!
 function chantPage(){const c=cur(),x=M[c.m],td=dstr(new Date()),p=petGet(),done=p.d&&p.d.date===td&&p.d.chant,best=p.cbest&&p.cbest.d===td?p.cbest.s:null;
  const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
  app.innerHTML=`<section class="hero"><div class="wrap"><div><h1>말씀 녹음하기</h1><p>이번에 외울 성경 말씀을 먼저 듣고, 녹음 버튼을 눌러 영어로 크게 말해 보세요. 발음이 얼마나 비슷한지 점수를 매겨 줘요. <b style="color:var(--sun)">60점 이상</b>이면 오늘 미션 성공! (+10)</p>${done?`<p style="color:var(--sun)">오늘 미션 완료! 연습은 계속할 수 있어요.</p>`:""}</div>
- <div class="gm-box" style="--c:${x.c}"><p class="muted" style="margin:0">${x.k} · 이달의 암송 말씀 (${x.r})</p><p class="ch-t" id="chT"></p>
+ <div class="gm-box" style="--c:${x.c}"><p class="muted" style="margin:0">${x.k} · 이달의 암송 말씀 (${x.r})</p><p class="ch-t" id="chT"></p><p class="vko">${esc(vko(x))}</p>
  <div class="row"><button class="say" id="chHear">먼저 듣기</button><button class="btn" id="chRec">녹음 시작</button></div>
  <p class="ch-live" id="chLive"></p><div id="chRes">${best!=null?`<p class="muted">오늘 최고 점수 ${best}점</p>`:""}</div></div></div></section>`;
- const T=$("#chT");T.textContent=x.v;setTimeout(()=>{if(location.hash==="#chant")say(x.v,true)},400);
- $("#chHear").onclick=()=>say(x.v);
+ const T=$("#chT");T.textContent=x.v;setTimeout(()=>{if(location.hash==="#chant")say(vref(x),true)},400);
+ $("#chHear").onclick=()=>say(vref(x));
  let busy=false;
  const finish=(heard,conf)=>{busy=false;$("#chRec").textContent="다시 녹음";const r=chantScore(x.v,heard,conf),q=petGet();
   q.cbest=q.cbest&&q.cbest.d===td?{d:td,s:Math.max(q.cbest.s,r.score)}:{d:td,s:r.score};petSet(q);
@@ -1201,15 +1206,15 @@ function chantPage(){const c=cur(),x=M[c.m],td=dstr(new Date()),p=petGet(),done=
   $("#chMsg").textContent=msg;say(r.score>=60?"Great job!":"Try again!");
   if(r.score>=60){const z=petGet();z.d=z.d&&z.d.date===td?z.d:{date:td};if(!z.d.chant){z.d.chant=1;petSet(z);addXP(10,"말씀 녹음 성공");bossHit(5,"말씀 녹음")}}};
  const noMic=()=>{busy=false;$("#chRec").textContent="녹음 시작";$("#chLive").textContent="";$("#chRes").innerHTML=`<div class="empty">이 브라우저에서는 마이크 점수 기능을 쓸 수 없어요. 카톡 안이라면 오른쪽 ⋯ 메뉴에서 ‘다른 브라우저로 열기’(크롬·사파리)를 눌러 주세요. 지금은 ‘먼저 듣기’로 따라 말하며 연습해요.</div>`};
- $("#chRec").onclick=()=>{if(busy)return;busy=true;$("#chRes").innerHTML="";$("#chLive").textContent="듣고 있어요… 크게 말해 보세요!";$("#chRec").textContent="듣는 중…";try{speechSynthesis.cancel()}catch(e){}
+ let curRec=null;$("#chRec").onclick=()=>{if(busy){try{curRec&&curRec.stop()}catch(e){}return}busy=true;$("#chRes").innerHTML="";$("#chLive").textContent="듣고 있어요… 말씀과 말씀 주소까지 크게 말해 보세요! 다 말하면 버튼을 눌러요.";$("#chRec").textContent="■ 다 말했어요";try{speechSynthesis.cancel()}catch(e){}
   if(dict){let txt="";const off=[];try{off.push(dict.onPartial(({text})=>{$("#chLive").textContent=(txt+" "+text).trim()}));off.push(dict.onFinal(({text})=>{txt=(txt+" "+text).trim();$("#chLive").textContent=txt}));
-    off.push(dict.onState(({state})=>{if(state==="idle"){off.forEach(f=>{try{typeof f==="function"&&f()}catch(e){}});finish(txt,0)}}));dict.start().catch(()=>noMic());setTimeout(()=>{dict.stop().catch(()=>{})},7000)}catch(e){noMic()}return}
+    off.push(dict.onState(({state})=>{if(state==="idle"){off.forEach(f=>{try{typeof f==="function"&&f()}catch(e){}});finish(txt,0)}}));dict.start().catch(()=>noMic());setTimeout(()=>{dict.stop().catch(()=>{})},20000)}catch(e){noMic()}return}
   if(!SRc){noMic();return}
-  try{const r=new SRc();r.lang="en-US";r.interimResults=true;r.maxAlternatives=1;let fin="",conf=[],got=false;
+  try{const r=new SRc();curRec=r;r.lang="en-US";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;let fin="",conf=[],got=false;
    r.onresult=e=>{let inter="";for(let i=e.resultIndex;i<e.results.length;i++){const a=e.results[i][0];if(e.results[i].isFinal){fin+=" "+a.transcript;conf.push(a.confidence||0)}else inter+=a.transcript}$("#chLive").textContent=(fin+" "+inter).trim();got=true};
    r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){r.onend=null;noMic()}};
-   r.onend=()=>{const cf=conf.length?conf.reduce((a,b)=>a+b,0)/conf.length:0;finish(fin.trim()||$("#chLive").textContent.replace("듣고 있어요… 크게 말해 보세요!","").trim(),cf)};
-   r.start();setTimeout(()=>{try{r.stop()}catch(e){}},7000)}catch(e){noMic()}}}
+   r.onend=()=>{const cf=conf.length?conf.reduce((a,b)=>a+b,0)/conf.length:0;finish(fin.trim()||$("#chLive").textContent.replace(/^듣고 있어요….*$/,"").trim(),cf)};
+   r.start();setTimeout(()=>{try{r.stop()}catch(e){}},20000)}catch(e){noMic()}}}
 
 const PLAN={"m1-w1":["신년주일","반·친구 소개 및 인사"],"m1-w2":["","신나Go 레크레이션"],"m1-w3":["","꼬마제자 하브루타"],"m1-w4":["","미션데이(UV 챌린지)"],"m1-w5":["","요리COOK 조리COOK"],
 "m2-w1":["설 연휴","만들Go꾸미Go"],"m2-w2":["사순절 시작","신나Go 레크레이션"],"m2-w3":["","꼬마제자 하브루타"],"m2-w4":["","미션데이(무지개 낙하산 챌린지)"],
@@ -1314,7 +1319,8 @@ function route(){const h=location.hash.slice(1)||"home";let o;
  else if(h==="year"){if(isT===true)year();else if(isT===null)app.innerHTML=`<section class="band"><div class="wrap"><div class="empty">확인하는 중이에요…</div></div></section>`;else{location.hash="#home"}}
 else if(h==="photos")photos();else if(h==="teacher")teacher();else if(h==="plan"){isT===true?planPage():isT===null?(app.innerHTML=`<section class="band"><div class="wrap"><div class="empty">확인하는 중이에요…</div></div></section>`):(location.hash="#home")}else home();
  if(!route.keep)scrollTo(0,0);route.keep=false}
-const TLOGIN=new URLSearchParams(location.search).has("tlogin");if(TLOGIN){try{localStorage.setItem("gf-onb","1");localStorage.setItem("gf-role","t")}catch(e){}}
+let EARLYBAN=false;try{EARLYBAN=localStorage.getItem("gf-ban")==="1"}catch(e){}
+const TLOGIN=new URLSearchParams(location.search).has("tlogin");if(EARLYBAN&&!TLOGIN)setTimeout(()=>banScreen(),0);if(TLOGIN){try{localStorage.setItem("gf-onb","1");localStorage.setItem("gf-role","t")}catch(e){}}
 document.addEventListener("click",e=>{if(e.target.closest("button,a,input,textarea,select,label,.spk"))return;const t=e.target.closest(".en,.verse,.chant,.ch-t,.gm-q,.pet-bub b");if(!t)return;const txt=(t.innerText||"").replace(/[“”"]/g,"").trim();if(/[A-Za-z]{2}/.test(txt)&&!/[가-힣]/.test(txt))say(txt)});
 addEventListener("hashchange",route);
 palDraw();addEventListener("hashchange",palDraw);petVisit();
@@ -1329,7 +1335,7 @@ function devId(){let d="";try{d=localStorage.getItem("gf-dev")||""}catch(e){}if(
 const hkey=()=>{const c=cur();return "gf-h-"+key(c.m,c.w)};
 function hearted(id){try{return (JSON.parse(localStorage.getItem(hkey())||"[]")).includes(id)}catch(e){return false}}
 function heartMark(id){try{const a=JSON.parse(localStorage.getItem(hkey())||"[]");a.push(id);localStorage.setItem(hkey(),JSON.stringify(a))}catch(e){}}
-function kidSave(){if(!db||!auth||!auth.currentUser)return;clearTimeout(kidT);kidT=setTimeout(()=>{const q=petGet();let raw="";try{raw=localStorage.getItem("gf-pet")||""}catch(e){}if(raw.length>200000)return;if(getName()){const wk=wkNow();db.doc("rank/"+devId()).set({n:getName().slice(0,12),tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),look:q.look||{},wk,wx:q.wx&&q.wx.k===wk?q.wx.v|0:0,pk:q.wx&&q.wx.k!==wk?q.wx.k:(q.wxp&&q.wxp.k)||"",pw:q.wx&&q.wx.k!==wk?q.wx.v|0:(q.wxp&&q.wxp.v|0)||0,t:Date.now()}).catch(()=>{})}db.doc("kids/"+devId()).set({n:(getName()||"").slice(0,12),tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),coins:q.coins??q.xp??0,streak:q.streak||0,look:q.look||{},t:Date.now(),p:raw}).catch(()=>{})},4000)}
+function kidSave(){if(!db||!auth||!auth.currentUser)return;clearTimeout(kidT);kidT=setTimeout(()=>{const q=petGet();let raw="";try{raw=localStorage.getItem("gf-pet")||""}catch(e){}if(raw.length>200000)return;if(getName()){const wk=wkNow();db.doc("rank/"+devId()).set({n:getName().slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),look:q.look||{},wk,wx:q.wx&&q.wx.k===wk?q.wx.v|0:0,pk:q.wx&&q.wx.k!==wk?q.wx.k:(q.wxp&&q.wxp.k)||"",pw:q.wx&&q.wx.k!==wk?q.wx.v|0:(q.wxp&&q.wxp.v|0)||0,t:Date.now()}).catch(()=>{})}db.doc("kids/"+devId()).set({n:(getName()||"").slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),coins:q.coins??q.xp??0,streak:q.streak||0,look:q.look||{},t:Date.now(),p:raw}).catch(()=>{})},4000)}
 async function shrinkImg(f){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});let mx=1100,q=.78,d="";for(let k=0;k<5;k++){const sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<700000)break;mx*=.8;q-=.08}return d}finally{URL.revokeObjectURL(url)}}
 const fbAssets={upload:async f=>({id:await shrinkImg(f)}),delete:async()=>{}};
 function face(look,lv){return `<svg viewBox="24 6 52 52" aria-hidden="true">${goodieG("#3b6fd6",lv||0,{look:look||{}})}</svg>`}
@@ -1337,9 +1343,15 @@ function onlineDraw(){const L=ONLINE.slice().sort((a,b)=>(b.t||0)-(a.t||0)),me=d
  const el=document.getElementById("online");if(el){if(!L.length){el.hidden=true}else{el.hidden=false;const sh=L.slice(0,10);el.innerHTML=`<span class="ol-t"><i></i>지금 함께 모험 중 ${L.length}명</span>${sh.map(k=>`<span class="ol-k">${face(k.lk,k.lv)}<span class="oln"></span></span>`).join("")}${L.length>10?`<span class="ol-more">+${L.length-10}명</span>`:""}`;el.querySelectorAll(".oln").forEach((b,i)=>b.textContent=sh[i].id===me?"나":(sh[i].n||"친구"))}}
  const t=document.getElementById("onlineT");if(t){const c=document.getElementById("onCnt");if(c)c.textContent=L.length+"명";t.innerHTML=L.length?L.map(k=>`<div class="ol-row">${face(k.lk,k.lv)}<div><b class="oln"></b><small>${PGN[k.pg]||"둘러보는 중"} · Lv.${(k.lv|0)+1}</small></div></div>`).join(""):`<p class="muted">지금은 접속한 친구가 없어요.</p>`;t.querySelectorAll(".oln").forEach((b,i)=>b.textContent=(L[i].n||"친구")+(L[i].id===me?" (나)":""))}}
 function kidsDraw(){const t=document.getElementById("kidsT");if(!t)return;if(!KIDS.length){t.innerHTML=`<p class="muted">아직 기록이 없어요.</p>`;return}
- t.innerHTML=`<table class="plan-t"><thead><tr><th>이름</th><th>레벨</th><th>코인</th><th>연속 출석</th><th>마지막 접속</th></tr></thead><tbody>${KIDS.map(k=>`<tr><td class="kn"></td><td>Lv.${(k.lv|0)+1}</td><td>${k.coins|0}</td><td>${k.streak|0}일</td><td>${k.t?fmt(new Date(k.t))+" "+new Date(k.t).toTimeString().slice(0,5):""}</td></tr>`).join("")}</tbody></table>`;t.querySelectorAll(".kn").forEach((b,i)=>b.textContent=KIDS[i].n||"(이름 없음)")}
+ t.innerHTML=`<p class="muted" style="margin:0 0 8px">우리 교회 아이가 아닌 이름이 보이면 <b>퇴출</b>을 누르세요. 그 기기에서는 앱을 더 쓸 수 없어요.</p><table class="plan-t"><thead><tr><th>이름</th><th>조</th><th>레벨</th><th>코인</th><th>연속 출석</th><th>마지막 접속</th><th></th></tr></thead><tbody>${KIDS.map((k,i)=>`<tr><td class="kn"></td><td>${teamSel("ktm2",k.id,k.tm||"")}</td><td>Lv.${(k.lv|0)+1}</td><td>${k.coins|0}</td><td>${k.streak|0}일</td><td>${k.t?fmt(new Date(k.t))+" "+new Date(k.t).toTimeString().slice(0,5):""}</td><td><button class="btn sm ghost" data-ban="${i}">퇴출</button></td></tr>`).join("")}</tbody></table>`;t.querySelectorAll(".kn").forEach((b,i)=>b.textContent=KIDS[i].n||"(이름 없음)");
+ t.querySelectorAll(".ktm2").forEach(sl=>sl.onchange=()=>setKidTeam(sl.dataset.id,sl.value));
+ t.querySelectorAll("[data-ban]").forEach(b=>b.onclick=async()=>{const k=KIDS[+b.dataset.ban];if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="정말 퇴출?";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="퇴출"}},4000);return}
+  const o={n:k.n||"",dev:k.id,uid:k.uid||"",t:Date.now()};try{await db.doc("ban/d_"+k.id).set(o);if(k.uid)await db.doc("ban/"+k.uid).set(o);await Promise.all([db.doc("rank/"+k.id).delete(),db.doc("show/"+k.id).delete(),db.doc("kids/"+k.id).delete()].map(x=>x.catch(()=>{})));if(rtdb)rtdb.ref("presence/"+k.id).remove().catch(()=>{});toast((k.n||"이 사용자")+" 님을 퇴출했어요")}catch(e){toast("퇴출하지 못했어요")}})}
+function bansDraw(){const t=document.getElementById("banT");if(!t)return;const L=BANS.filter(b=>b.id.startsWith("d_"));t.innerHTML=L.length?L.map((b,i)=>`<div class="tm-i"><div><b class="bnn" data-i="${i}"></b><small>${b.t?fmt(new Date(b.t))+" 퇴출":""}</small></div><button class="btn sm ghost" data-unban="${i}">되돌리기</button></div>`).join(""):`<p class="muted">퇴출한 사람이 없어요.</p>`;
+ t.querySelectorAll(".bnn").forEach(b=>b.textContent=L[+b.dataset.i].n||"(이름 없음)");
+ t.querySelectorAll("[data-unban]").forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.unban];try{await db.doc("ban/"+x.id).delete();if(x.uid)await db.doc("ban/"+x.uid).delete().catch(()=>{});toast("되돌렸어요. 그 기기에서 다시 앱을 쓸 수 있어요")}catch(e){toast("되돌리지 못했어요")}})}
 function setTeacher(on){isT=on;assets=on?fbAssets:null;["paLink","tLink","yLink","pLink"].forEach(i=>{const e=document.getElementById(i);if(e)e.hidden=!on});const b=$("#tLogin");if(b)b.textContent=on?"선생님 로그아웃":"선생님 로그인";
- if(on&&!kidsOff&&db){kidsOff=db.collection("kids").orderBy("t","desc").limit(200).onSnapshot(q=>{KIDS=q.docs.map(d=>({id:d.id,...d.data()}));kidsDraw()},()=>{})}if(!on&&kidsOff){kidsOff();kidsOff=null;KIDS=[]}rerender()}
+ if(on&&!kidsOff&&db){kidsOff=db.collection("kids").orderBy("t","desc").limit(300).onSnapshot(q=>{KIDS=q.docs.map(d=>({id:d.id,...d.data()}));kidsDraw()},()=>{});banOff=db.collection("ban").onSnapshot(q=>{BANS=q.docs.map(d=>({id:d.id,...d.data()}));bansDraw()},()=>{})}if(!on&&kidsOff){kidsOff();kidsOff=null;KIDS=[];if(banOff){banOff();banOff=null}}rerender()}
 function presPayload(){const q=petGet();return{n:(getName()||"친구").slice(0,12),pg:(location.hash.slice(1).split("-")[0]||"home").slice(0,12),lv:lvOf(q.xp||0),lk:q.look||{},t:firebase.database.ServerValue.TIMESTAMP}}
 function presenceStart(){if(!rtdb||presRef)return;presRef=rtdb.ref("presence/"+devId());
  rtdb.ref(".info/connected").on("value",s=>{if(s.val()===true&&!document.hidden){presRef.onDisconnect().remove().then(()=>presRef.set(presPayload())).catch(()=>{})}});
@@ -1361,6 +1373,8 @@ function teacherCodeDialog(){const el=$("#mv");el.hidden=false;el.innerHTML=`<di
 function setStaff(on){isStaff=on;const e=document.getElementById("sLink");if(e)e.hidden=!on;const b=$("#tLogin");const u=auth&&auth.currentUser;if(b)b.textContent=u&&!u.isAnonymous?"선생님 로그아웃":"선생님 로그인";if(location.hash==="#staff")rerender()}
 let slogOff=null;
 function slogListen(all){if(slogOff)return;const wk=wkNow();const q=all?db.collection("staffLog").where("wk","==",wk):db.collection("staffLog").where("uid","==",auth.currentUser.uid);slogOff=q.onSnapshot(s=>{SLOG=s.docs.map(d=>d.data()).filter(l=>l.wk===wk);if(location.hash==="#staff"){staffTeamDraw();stActDraw()}},()=>{})}
+function banScreen(){try{localStorage.setItem("gf-ban","1")}catch(e){}document.body.innerHTML=`<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;text-align:center;background:#f5faf3;color:#1b2a22"><div><h1 style="color:#1f6b47;font-size:24px">함평중앙교회 해피스쿨 전용 앱이에요</h1><p style="font-size:16px;line-height:1.6">이 기기에서는 앱을 사용할 수 없어요.<br>해피스쿨 친구라면 선생님께 말씀해 주세요.</p></div></div>`}
+function banCheck(u){if(isT===true)return;Promise.all([db.doc("ban/"+u.uid).get(),db.doc("ban/d_"+devId()).get()]).then(([a,b])=>{if(a.exists||b.exists)banScreen();else{try{localStorage.removeItem("gf-ban")}catch(e){}}}).catch(()=>{})}
 function staffCheck(u,admin){if(staffDocOff){staffDocOff();staffDocOff=null}if(staffOff&&!admin){staffOff();staffOff=null;STAFF=[]}
  if(admin){STAFFME="관리자";slogListen(true);setStaff(true);if(!staffOff)staffOff=db.collection("staff").onSnapshot(q=>{STAFF=q.docs.map(d=>({id:d.id,...d.data()}));if(location.hash==="#staff")rerender()},()=>{});return}
  staffDocOff=db.doc("staff/"+u.uid).onSnapshot(d=>{const ok=d.exists&&d.data().ok===true;STAFFME=ok?(d.data().name||""):"";STAFFTM=ok?(d.data().tm||""):"";if(ok)slogListen(false);staffWait=d.exists&&!ok;setStaff(ok)},()=>setStaff(false))}
@@ -1421,25 +1435,29 @@ function celebrateWin(){const el=document.createElement("div");el.className="con
 function teamBoxDraw(){const el=document.getElementById("teamBox");if(!el)return;const my=teamOf(getTeam());
  if(!my){el.innerHTML=`<div class="team-pick"><b>우리 조를 골라 주세요!</b><div class="tp-row">${TEAMS.map(t=>`<button data-tp="${t.id}" style="--c:${t.c}">${teamName(t)}</button>`).join("")}</div></div>`;el.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{setTeamLS(b.dataset.tp);teamBoxDraw();rankDraw()});return}
  const wk=wkNow(),m=TMSG[my.id],q=petGet(),got=q.chg||{},cs=CHEERS.filter(c=>!got[c.id]).sort((a,b)=>(a.t||0)-(b.t||0));
- el.innerHTML=`<div class="team-box" style="--c:${my.c}"><div class="tb-h"><span class="tb-tag">${teamName(my)}</span><button class="tb-ch" id="tbCh">조 바꾸기</button>${m&&m.msg?`<span class="tb-by">${esc(m.by||"선생님")} 선생님</span>`:""}</div>${m&&m.msg?`<p class="tb-msg"></p>`:`<p class="tb-msg muted">이번 주도 우리 조 깃발을 산꼭대기로!</p>`}${cs.map(c=>`<div class="tb-cheer"><span>⭐</span><span class="tbc" data-id="${esc(c.id)}"></span><button class="btn sm" data-cl="${esc(c.id)}">받기 +10</button></div>`).join("")}</div>`;
+ el.innerHTML=`<div class="team-box" style="--c:${my.c}"><div class="tb-h"><span class="tb-tag">${teamName(my)}</span>${m&&m.msg?`<span class="tb-by">${esc(m.by||"선생님")} 선생님</span>`:""}</div>${m&&m.msg?`<p class="tb-msg"></p>`:`<p class="tb-msg muted">이번 주도 우리 조 깃발을 산꼭대기로!</p>`}${cs.map(c=>`<div class="tb-cheer"><span>⭐</span><span class="tbc" data-id="${esc(c.id)}"></span><button class="btn sm" data-cl="${esc(c.id)}">받기 +10</button></div>`).join("")}</div>`;
  if(m&&m.msg)el.querySelector(".tb-msg").textContent=m.msg;
- el.querySelector("#tbCh").onclick=()=>{setTeamLS("");teamBoxDraw();rankDraw()};
  el.querySelectorAll(".tbc").forEach(b=>{const c=CHEERS.find(z=>z.id===b.dataset.id);b.textContent=`${c.from||"선생님"} 선생님이 칭찬했어요!${c.why?" “"+c.why+"”":""}`});
  el.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>{const z=petGet();z.chg=z.chg||{};if(z.chg[b.dataset.cl])return;z.chg[b.dataset.cl]=1;petSet(z);addXP(10,"선생님 칭찬");say("Great job! Your teacher is proud of you!");teamBoxDraw()})}
+function teamSel(cls,id,cur){return `<select class="${cls}" data-id="${esc(id)}">${cur?"":`<option value="">조 없음</option>`}${TEAMS.map(t=>`<option value="${t.id}"${t.id===cur?" selected":""}>${teamName(t)}</option>`).join("")}</select>`}
+async function setKidTeam(id,tm){if(!tm)return;try{await db.doc("teamSet/"+id).set({tm,t:Date.now()});await db.doc("rank/"+id).update({tm}).catch(()=>{});toast("조를 바꿨어요")}catch(e){toast("바꾸지 못했어요")}}
 function staffLogBump(f){if(!db||!auth||!auth.currentUser)return;const u=auth.currentUser,wk=wkNow(),ref=db.doc("staffLog/"+u.uid+"_"+wk),o={uid:u.uid,wk,name:STAFFME||"",tm:STAFFTM||"",t:Date.now()};if(f==="praise")o.praise=firebase.firestore.FieldValue.increment(1);else o[f]=true;ref.set(o,{merge:true}).catch(()=>{})}
 function stActDraw(){const el=document.getElementById("stAct");if(!el)return;const L=STAFF.filter(z=>z.ok).map(z=>({z,l:SLOG.find(x=>x.uid===z.id)||{}}));
  el.innerHTML=L.length?`<table class="plan-t"><thead><tr><th>선생님</th><th>조</th><th>칭찬</th><th>응원</th><th>친구 챙기기</th></tr></thead><tbody>${L.map((o,i)=>`<tr><td class="san" data-i="${i}"></td><td>${teamOf(o.z.tm)?teamName(teamOf(o.z.tm)):"-"}</td><td>${o.l.praise?o.l.praise+"번":"-"}</td><td>${o.l.msg?"✓":"-"}</td><td>${o.l.call?"✓":"-"}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">등록된 선생님이 아직 없어요.</p>`;
  el.querySelectorAll(".san").forEach(b=>b.textContent=L[+b.dataset.i].z.name||"선생님")}
 function staffTeamDraw(){const el=document.getElementById("stTeam");if(!el)return;const admin=isT===true,tid=admin?(stTeamView||"t1"):STAFFTM,t=teamOf(tid),wk=wkNow();
  if(!t){el.innerHTML=`<p class="muted">담당 조가 정해지지 않았어요. 관리자 선생님께 말씀해 주세요.</p>`;return}
- const mem=RK.filter(r=>r.tm===tid).sort((a,b)=>String(a.n).localeCompare(String(b.n))),wkStart=(()=>{const c=cur(),d=sundays(c.m)[c.w-1];return d?d.getTime():0})(),absent=mem.filter(r=>(r.t||0)<wkStart);
+ const noTm=RK.filter(r=>!r.tm&&r.n),mem=RK.filter(r=>r.tm===tid).sort((a,b)=>String(a.n).localeCompare(String(b.n))),wkStart=(()=>{const c=cur(),d=sundays(c.m)[c.w-1];return d?d.getTime():0})(),absent=mem.filter(r=>(r.t||0)<wkStart);
  const myLog=SLOG.find(l=>l.uid===auth.currentUser.uid)||{};
  el.innerHTML=`${admin?`<label for="stTv">볼 조</label><select id="stTv">${TEAMS.map(z=>`<option value="${z.id}"${z.id===tid?" selected":""}>${teamName(z)}</option>`).join("")}</select>`:""}
  <div class="st-check"><span class="${myLog.praise?"ok":""}">① 칭찬 보내기${myLog.praise?" ✓":""}</span><span class="${myLog.msg?"ok":""}">② 응원 한마디${myLog.msg?" ✓":""}</span><span class="${myLog.call?"ok":""}">③ 안 들어온 친구 챙기기${myLog.call?" ✓":""}</span></div>
  <h4>① 칭찬 스티커 보내기</h4><div class="row"><select id="cpK" style="flex:1;min-width:120px">${mem.length?mem.map((r,i)=>`<option value="${esc(r.id)}" data-i="${i}"></option>`).join(""):`<option value="">아직 우리 조 아이가 없어요</option>`}</select><input id="cpW" maxlength="30" placeholder="칭찬 이유 (선택)" style="flex:2;min-width:140px"><button class="btn sm" id="cpB">보내기</button></div>
  <h4>② 우리 조 응원 한마디</h4><div class="row"><input id="tmMsg" maxlength="60" placeholder="예: 이번 주도 말씀 3번 따라 말하기!" style="flex:1;min-width:180px"><button class="btn sm" id="tmMsgB">저장</button></div>
  <h4>③ 이번 주 아직 안 들어온 친구 <span class="muted">${absent.length}명</span></h4>${absent.length?`<p class="ab-list"></p><button class="btn sm ghost" id="abB">연락했어요</button>`:`<p class="muted">모두 들어왔어요! 👏</p>`}
- <h4>우리 조 친구들 (이번 주 점수)</h4><div class="ol-list">${mem.map((r,i)=>`<div class="ol-row">${face(r.look,r.lv)}<div><b class="mmn" data-i="${i}"></b><small>${r.wk===wk?(r.wx|0):0}점 · Lv.${(r.lv|0)+1}</small></div></div>`).join("")||`<p class="muted">아이들이 앱에서 이 조를 고르면 여기에 나와요.</p>`}</div>`;
+ <h4>우리 조 친구들 (이번 주 점수)</h4><div class="ol-list">${mem.map((r,i)=>`<div class="ol-row">${face(r.look,r.lv)}<div><b class="mmn" data-i="${i}"></b><small>${r.wk===wk?(r.wx|0):0}점 · Lv.${(r.lv|0)+1}</small>${teamSel("ktm",r.id,r.tm)}</div></div>`).join("")||`<p class="muted">아이들이 앱에서 이 조를 고르면 여기에 나와요.</p>`}</div>
+ ${noTm.length?`<h4>조를 아직 안 고른 친구 <span class="muted">${noTm.length}명</span></h4><div class="ol-list">${noTm.map((r,i)=>`<div class="ol-row">${face(r.look,r.lv)}<div><b class="ntn" data-i="${i}"></b>${teamSel("ktm",r.id,"")}</div></div>`).join("")}</div>`:""}
+ <p class="muted" style="font-size:13px">조는 선생님만 바꿀 수 있어요. 친구 이름 아래에서 조를 고르면 바로 옮겨져요.</p>`;
+ el.querySelectorAll(".ntn").forEach(b=>b.textContent=noTm[+b.dataset.i].n||"친구");el.querySelectorAll(".ktm").forEach(sl=>sl.onchange=()=>setKidTeam(sl.dataset.id,sl.value));
  el.querySelectorAll("#cpK option[data-i]").forEach(o=>o.textContent=mem[+o.dataset.i].n||"친구");el.querySelectorAll(".mmn").forEach(b=>b.textContent=mem[+b.dataset.i].n||"친구");
  const ab=el.querySelector(".ab-list");if(ab)ab.textContent=absent.map(r=>r.n||"친구").join(", ");
  const tmI=el.querySelector("#tmMsg");if(TMSG[tid])tmI.value=TMSG[tid].msg||"";
@@ -1462,10 +1480,9 @@ function staffPage(){if(!isStaff){app.innerHTML=`<section class="band"><div clas
  <div class="box"><h3>활동사진 올리기</h3><label for="upW">어느 주 사진인가요?</label><select id="upW">${weekOptions(ck)}</select><label for="upC">사진 설명 (선택)</label><input type="text" id="upC" placeholder="예: 노아 방주 만들기 활동"><label for="upF">사진 선택 (여러 장 가능)</label><input type="file" id="upF" accept="image/jpeg,image/png,image/webp" multiple><div class="row"><button class="btn" id="upB">올리기</button><span id="upS" class="ok"></span></div>
  <h3 style="margin-top:16px">이번 주 예배 암호</h3><p class="en" style="font-size:30px;margin:0">${weekCode(ck)}</p></div>
  </div>
- <div class="box" style="margin-top:18px"><h3>원어민 목소리 녹음</h3><p class="muted">아이가 직접 읽은 목소리를 올리면, 앱의 스피커 버튼이 기계 목소리 대신 이 녹음을 틀어 줘요. 한 문장씩 10초 안으로 녹음해요.</p><label for="vcM">어느 달</label><select id="vcM">${M.map((z,i)=>`<option value="${i}"${i===(vcMonth??cur().m)?" selected":""}>${i+1}월 · ${z.k}</option>`).join("")}</select><div id="vcList" style="margin-top:10px"><p class="muted">불러오는 중…</p></div></div>
  ${admin?`<div class="box" style="margin-top:18px"><h3>교사 코드와 선생님 목록</h3><p class="muted">다른 선생님은 ‘선생님이에요’에서 이름과 이 코드를 넣으면 사진 올리기, 교사 미션, 목소리 녹음을 쓸 수 있어요. 코드가 아이들에게 알려지면 새 코드로 바꿔 주세요(이미 등록된 선생님은 그대로예요).</p><div class="row"><input type="text" id="scC" maxlength="20" autocapitalize="characters" placeholder="예: HAPPY2027" style="flex:1;min-width:140px"><button class="btn" id="scB">코드 저장</button><span id="scS" class="ok"></span></div><h3 style="margin-top:14px">등록된 선생님</h3>${STAFF.length?STAFF.sort((a,b)=>(a.ok-b.ok)||(b.t||0)-(a.t||0)).map(z=>`<div class="tm-i"><div><b class="stn" data-id="${esc(z.id)}"></b><small class="ste" data-id="${esc(z.id)}"></small><select class="stTm" data-id="${esc(z.id)}" style="margin-top:4px">${TEAMS.map(t=>`<option value="${t.id}"${z.tm===t.id?" selected":""}>${teamName(t)}</option>`).join("")}<option value=""${z.tm?"":" selected"}>조 없음</option></select></div><div class="row" style="margin:0">${z.ok?`<span class="tm-ok">사용 중</span><button class="btn sm ghost" data-stoff="${esc(z.id)}">끄기</button>`:`<span class="muted">꺼짐</span><button class="btn sm" data-ston="${esc(z.id)}">다시 켜기</button><button class="btn sm ghost" data-stdel="${esc(z.id)}">삭제</button>`}</div></div>`).join(""):`<p class="muted">아직 등록한 선생님이 없어요.</p>`}</div>`:""}
  </div></section>`;
- tmFill(app);onlineDraw();vcDraw();staffTeamDraw();stActDraw();$("#vcM").onchange=()=>{vcMonth=+$("#vcM").value;vcDraw()};
+ tmFill(app);onlineDraw();staffTeamDraw();stActDraw();
  app.querySelectorAll(".stn").forEach(b=>{const z=STAFF.find(x=>x.id===b.dataset.id);b.textContent=(z&&z.name)||"선생님"});app.querySelectorAll(".ste").forEach(b=>{const z=STAFF.find(x=>x.id===b.dataset.id);b.textContent=(z&&z.email)||""});
  const scB=$("#scB");if(scB){db.doc("secret/staffcode").get().then(d=>{if(d.exists)$("#scC").value=d.data().code||""}).catch(()=>{});scB.onclick=async()=>{const c=$("#scC").value.trim().toUpperCase();if(c.length<4){$("#scS").textContent="4글자 이상으로 정해 주세요";return}try{await db.doc("secret/staffcode").set({code:c});$("#scS").textContent="저장했어요"}catch(e){$("#scS").textContent="저장 실패"}}}
  app.querySelectorAll(".ste").forEach(b=>{const z=STAFF.find(x=>x.id===b.dataset.id);b.textContent=z&&z.t?"등록 "+fmt(new Date(z.t)):""});
@@ -1486,14 +1503,15 @@ $("#moveB").onclick=()=>{const el=$("#mv");el.hidden=false;el.innerHTML=`<div cl
  firebase.initializeApp(FB_CFG);db=firebase.firestore();auth=firebase.auth();rtdb=firebase.database();
  if(TLOGIN){history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>{const u=auth.currentUser;if(u&&!u.isAnonymous)return;const el=$("#mv");el.hidden=false;el.innerHTML=`<div class="mv-in" style="text-align:center"><h3 style="margin:0 0 8px">선생님 로그인</h3><p style="margin:0 0 14px">아래 버튼을 누르고 구글 계정을 골라 주세요.</p><div class="row" style="justify-content:center"><button class="btn" id="tlGo">구글로 로그인</button><button class="btn ghost" id="tlX">나중에</button></div></div>`;$("#tlGo").onclick=()=>{el.hidden=true;teacherLogin()};$("#tlX").onclick=()=>el.hidden=true},700)}
  auth.onAuthStateChanged(u=>{if(!u){auth.signInAnonymously().catch(()=>{isT=false;rerender()});return}
-  const em=(u.email||"").toLowerCase(),t=!u.isAnonymous&&TEACHERS.includes(em);setTeacher(t);presenceStart();kidSave();staffCheck(u,t)});
+  const em=(u.email||"").toLowerCase(),t=!u.isAnonymous&&TEACHERS.includes(em);setTeacher(t);if(!t)banCheck(u);presenceStart();kidSave();staffCheck(u,t)});
  db.collection("missions").onSnapshot(q=>{MS=q.docs.map(d=>({id:d.id,...d.data()}));if(/^#(home|staff)?$/.test(location.hash)||location.hash==="")rerender()},()=>{});
  db.doc("settings/main").onSnapshot(s=>{S=s.exists?{...s.data()}:{override:"",notice:""};$("#notice").hidden=!S.notice;$("#noticeText").textContent=S.notice||"";rerender()},()=>{});
  db.collection("weeks").onSnapshot(q=>{HW={};q.docs.forEach(d=>HW[d.id]=d.data());rerender()},()=>{});
  db.collection("plan").onSnapshot(q=>{PLO={};q.docs.forEach(d=>PLO[d.id]=d.data());if(/^#(home|week|plan)?$/.test(location.hash)||location.hash==="")rerender()},()=>{});
  db.collection("show").onSnapshot(q=>{SH=q.docs.map(d=>({id:d.id,...d.data()}));if(location.hash==="#show"||location.hash==="#teacher")rerender()},()=>{});
- voicePrefetch();
+
  db.collection("rank").onSnapshot(q=>{RK=q.docs.map(d=>({id:d.id,...d.data()}));RKALL=RK;rankDraw();if(location.hash==="#staff")staffTeamDraw()},()=>{});
+ db.doc("teamSet/"+devId()).onSnapshot(d=>{const v=d.exists?d.data().tm:"";if(v&&v!==getTeam()){setTeamLS(v);teamBoxDraw();rankDraw()}},()=>{});
  db.collection("teamMsg").onSnapshot(q=>{TMSG={};q.docs.forEach(d=>TMSG[d.id]=d.data());teamBoxDraw()},()=>{});
  db.collection("cheers").where("to","==",devId()).onSnapshot(q=>{CHEERS=q.docs.map(d=>({id:d.id,...d.data()}));teamBoxDraw()},()=>{});
  db.collection("photos").orderBy("ts","desc").limit(80).onSnapshot(q=>{PH=q.docs.map(d=>({id:d.id,...d.data()}));rerender()},()=>{});
