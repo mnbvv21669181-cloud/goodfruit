@@ -453,6 +453,13 @@ h1 .spk,h2 .spk{width:40px;height:40px}h1 .spk svg,h2 .spk svg{width:22px;height
 
 <script src="voice.js?v=2" defer></script>
 <script>
+/* 카톡 등 앱 안 브라우저 → 크롬·사파리로 자동으로 열기 (녹음·기록을 위해) */
+(function(){try{const ua=navigator.userAgent,q=new URLSearchParams(location.search);let stay=false;try{stay=!!sessionStorage.getItem("gf-stay")}catch(e){}if(q.has("stay")||stay)return;const u=location.href;
+ if(/KAKAOTALK/i.test(ua)){window.__jumped=1;location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(u)}
+ else if(/Android/i.test(ua)&&/NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|BAND\/|everytimeApp/i.test(ua)){window.__jumped=1;location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u)+";end"}
+ if(window.__jumped&&/KAKAOTALK/i.test(ua)){let away=false;document.addEventListener("visibilitychange",()=>{if(document.hidden)away=true;else if(away)location.href="kakaotalk://inappbrowser/close"})}/* 바깥 브라우저로 넘어갔다가 카톡으로 돌아오면 카톡 창은 닫혀서 채팅방이 보여요 */
+}catch(e){}})();
+
 {
 const M=[
 {e:"Honesty",k:"정직",c:"#1593d4",d:"Honesty is telling the truth and doing what is right, even when it's hard.",dk:"어려워도 진실을 말하고 바르게 행동하는 것",v:"Do not lie to each other.",r:"Colossians 3:9",ch:"I tell the truth, every time!",q:["거짓말하고 싶은 순간은 언제 찾아올까?","솔직하게 말했을 때 마음이 어땠어?"],cl:["잘못했을 때 먼저 솔직하게 말하기","놀이 규칙 정직하게 지키기","정직 일기 3일 쓰기"],w:[
