@@ -583,7 +583,7 @@ function home(){const c=cur(),m=M[c.m],W=wk(c.m,c.w);
  app.innerHTML=`<section class="hm"><div class="wrap"><div id="petCard"></div></div></section>
  <section class="band"><div class="wrap"><div class="wkc2" style="--c:${m.c}">
  <div><span class="tag">${c.pre?"1월 첫 주 미리보기":(c.m+1)+"월 "+c.w+"주"+(W.date?" · "+fmt(W.date):"")} · 이번 주 성품</span><h2 class="en wk-e">${m.e}</h2><div class="ko">${m.k} · ${m.dk}</div><p class="verse" style="margin:14px 0 0">“${esc(m.v)}”</p><div class="ref">${m.r}</div></div>
- <div class="wkc2-r"><div class="muted">이번 주 말씀</div><div class="t en">${esc(W.t)}</div><div class="muted">${esc(W.r)}</div><div class="row"><a class="btn" href="#week">말씀·미션 보기</a><button class="btn ghost" id="share">부모님께 링크 보내기</button></div></div>
+ <div class="wkc2-r"><div class="muted">이번 주 말씀</div><div class="t en">${esc(W.t)}</div><div class="muted">${esc(W.r)}</div><div class="row"><a class="btn" href="#week">말씀·대표기도 보기</a><button class="btn ghost" id="share">부모님께 링크 보내기</button></div></div>
  </div></div></section>`;
  $("#share").onclick=share;petRender();letterWire();try{if(!localStorage.getItem("gf-onb"))setTimeout(onboard,400)}catch(e){}}
 function yearCards(cm){return M.map((x,i)=>`<a class="yc${i===cm?" cur":""}" href="#m${i+1}" style="--c:${x.c}"><span class="dot">${i+1}월</span><span><span class="e">${x.e}</span><span class="k" style="display:block">${x.k}</span></span></a>`).join("")}
@@ -603,15 +603,12 @@ function week(m,w){week.last=[m,w];const x=M[m],W=wk(m,w),c=cur(),k=key(m,w);let
  </div>
  <div class="box sermon" style="margin-top:18px"><div class="muted">이번 주 설교 · ${esc(W.r)}</div><div class="t">${esc(W.t)}</div><p style="font-size:18px;margin:8px 0 0">${esc(W.p)}</p>${W.note?`<p class="muted" style="margin-top:8px">선생님 한마디: <span id="note"></span></p>`:""}</div>
  
- <div class="hw ms-card" style="margin-top:18px"><h3>이번 주 미션 Mission</h3><p class="big" id="hwText"></p><p class="ms-tip" id="msTip"></p><button class="btn ms-btn" id="msBtn"></button></div>
+ <div class="hw ms-card" id="repBox" style="margin-top:18px">${repCard()}</div>
  <h2 style="margin-top:34px">이번 주 활동사진</h2><div id="wkPh"></div><p><a class="btn ghost sm" href="#photos">전체 사진첩 보기</a></p>
  <div class="pager">${prev?`<a class="btn ghost sm" href="#${key(...prev)}">← ${prev[0]+1}월 ${prev[1]>4?"축제 주":prev[1]+"주"}</a>`:"<span></span>"}${isT===true?`<a class="btn ghost sm" href="#m${m+1}">${m+1}월 전체 보기</a>`:""}${next?`<a class="btn ghost sm" href="#${key(...next)}">${next[0]+1}월 ${next[1]>4?"축제 주":next[1]+"주"} →</a>`:""}</div>
  </div></section>`;
- $("#hwText").textContent=W.hw;{const t=$("#msTip");t.textContent=W.tip?"이렇게 해 봐요: "+W.tip:"";t.hidden=!W.tip;msBtnSet()}if(W.note)$("#note").textContent=W.note;{const P=planOf(k);$("#wkAct").textContent=P.act||P.ev?`이 주일 활동: ${[P.ev,P.act].filter(Boolean).join(" · ")}`:"";$("#wkAct").hidden=!(P.act||P.ev)}
+ if(W.note)$("#note").textContent=W.note;{const P=planOf(k);$("#wkAct").textContent=P.act||P.ev?`이 주일 활동: ${[P.ev,P.act].filter(Boolean).join(" · ")}`:"";$("#wkAct").hidden=!(P.act||P.ev)}
  app.querySelectorAll("[data-say]").forEach((b,i)=>b.onclick=()=>{say(b.dataset.say);0});
- function msBtnSet(){const b=$("#msBtn");if(!b)return;const d=msDone(k);b.disabled=d;b.textContent=d?"미션 완료! 잘했어요":"미션 했어요! +30"}
- $("#msBtn").onclick=()=>{if(msDone(k))return;try{const o=JSON.parse(localStorage.getItem("gf-"+k)||"{}");o.ms=1;localStorage.setItem("gf-"+k,JSON.stringify(o))}catch(e){}
-  const q=petGet();q.wk=q.wk||{};let lv=false;if(!q.wk[k]){q.wk[k]=1;petSet(q);lv=addXP(30,"이번 주 미션 완료",true);bossHit(25,"이번 주 미션")}msBtnSet();celebrate(m,lv)};
  gallery($("#wkPh"),PH.filter(p=>p.week===k),"아직 올라온 사진이 없어요.");
  if(!route.keep&&week.auto!==k){week.auto=k;setTimeout(()=>say(vref(x),true),400)}
 }
@@ -641,7 +638,7 @@ function photos(){app.innerHTML=`<section class="band"><div class="wrap"><h2>활
 function weekOptions(sel){let o="";M.forEach((x,m)=>sundays(m).forEach((d,i)=>{const k=key(m,i+1);o+=`<option value="${k}"${k===sel?" selected":""}>${m+1}월 ${i<4?(i+1)+"주":"축제 주"} (${fmt(d)}) · ${x.k}</option>`}));return o}
 function teacher(){if(!assets){app.innerHTML=`<section class="band"><div class="wrap"><div class="empty">교사(편집자)만 쓸 수 있는 화면이에요.</div></div></section>`;return}
  const c=cur(),ck=key(c.m,c.w);
- app.innerHTML=`<section class="band tp"><div class="wrap"><h2>교사 화면</h2><p class="muted">여기서 바꾼 내용은 아이들과 부모님 화면에 바로 반영돼요.</p><div class="box" style="margin-bottom:14px"><h3>지금 접속 중 <span id="onCnt" class="muted"></span></h3><div id="onlineT" class="ol-list"></div></div><div class="box" style="margin-bottom:14px"><h3>아이들 기록 <span class="muted" style="font-size:14px">(최근 접속 순)</span></h3><div id="kidsT" class="scroll"></div></div><div class="box" style="margin-bottom:14px"><h3>퇴출한 사람</h3><div id="banT"></div></div>
+ app.innerHTML=`<section class="band tp"><div class="wrap"><h2>교사 화면</h2><p class="muted">여기서 바꾼 내용은 아이들과 부모님 화면에 바로 반영돼요.</p><div class="box" style="margin-bottom:14px"><h3>지금 접속 중 <span id="onCnt" class="muted"></span></h3><div id="onlineT" class="ol-list"></div></div><div class="box" style="margin-bottom:14px"><h3>아이들 기록 <span class="muted" style="font-size:14px">(최근 접속 순)</span></h3><div id="kidsT" class="scroll"></div></div><div class="box" style="margin-bottom:14px"><h3>대표기도 일정</h3><p class="muted">아이들이 지원한 순서대로 한 주에 한 명씩 날짜가 정해져요. ▲▼로 순서를 바꾸면 날짜도 함께 바뀌어요.</p><div class="row" style="align-items:center"><label for="repS" style="margin:0">첫 예배일</label><input type="date" id="repS" style="max-width:190px"><button class="btn sm" id="repSB">저장</button></div><div id="repT" style="margin-top:10px"></div></div><div class="box" style="margin-bottom:14px"><h3>퇴출한 사람</h3><div id="banT"></div></div>
  <div class="grid2">
  <div class="box"><h3>활동사진 올리기</h3><label for="upW">어느 주 사진인가요?</label><select id="upW">${weekOptions(ck)}</select><label for="upC">사진 설명 (선택)</label><input type="text" id="upC" placeholder="예: 노아 방주 만들기 활동"><label for="upF">사진 선택 (여러 장 가능)</label><input type="file" id="upF" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div class="row"><button class="btn" id="upB">올리기</button><span id="upS" class="ok"></span></div></div>
  <div class="box"><h3>이번 주 예배 암호</h3><p>예배 끝에 아이들에게 알려 주세요. 입력하면 캐릭터 점수 +50이에요.</p><p class="en" style="font-size:34px;color:var(--c);margin:0">${weekCode(ck)}</p><p class="muted">${M[c.m].k} · ${c.m+1}월 ${c.w>4?"축제 주":c.w+"주"} 암호 (주마다 자동으로 바뀌어요)</p></div>
@@ -919,9 +916,9 @@ function petVisit(){const p=petGet(),t=new Date(),td=dstr(t),y=new Date(t);y.set
  addXP(p.streak>=7?15:p.streak>=3?10:5,p.streak>=3?`${p.streak}일 연속 출석`:"오늘 출석")}
 function petDaily(f,why,loud){const td=dstr(new Date()),q=petGet();q.d=q.d&&q.d.date===td?q.d:{date:td};if(q.d[f]){if(loud)toast("오늘은 벌써 했어요. 내일 또 해 줘!");return}q.d[f]=1;petSet(q);addXP(10,why)}
 let petTalk=0;
-function petRender(){const el=document.getElementById("petCard");if(!el)return;setTimeout(letterWire);const p=petGet(),xp=p.xp||0,L=lvOf(xp),c=cur(),x=M[c.m],n=getName(),td=dstr(new Date()),d=p.d&&p.d.date===td?p.d:{date:td},k=key(c.m,c.w),codeDone=p.codes&&p.codes[k],next=LV[L+1],msd=msDone(k);
+function petRender(){const el=document.getElementById("petCard");if(!el)return;setTimeout(letterWire);const p=petGet(),xp=p.xp||0,L=lvOf(xp),c=cur(),x=M[c.m],n=getName(),td=dstr(new Date()),d=p.d&&p.d.date===td?p.d:{date:td},k=key(c.m,c.w),codeDone=p.codes&&p.codes[k],next=LV[L+1],rp=repMine();
  const pct=next?Math.round((xp-LV[L][0])/(next[0]-LV[L][0])*100):100;
- const qDone=[d.game,d.chant,msd].filter(Boolean).length;
+ const qDone=[d.game,d.chant,rp.ap].filter(Boolean).length;
  const IC={game:`<svg viewBox="0 0 24 24"><path d="M9 3h3a2 2 0 1 1 4 0h0v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 1 0-4V3z" fill="#fff"/></svg>`,mic:`<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,heart:`<svg viewBox="0 0 24 24"><path d="M12 21C5 16 2 12.5 2 8.5 2 5.4 4.4 3 7.4 3c1.8 0 3.5.9 4.6 2.3C13.1 3.9 14.8 3 16.6 3 19.6 3 22 5.4 22 8.5c0 4-3 7.5-10 12.5z" fill="#fff"/></svg>`,chest:`<svg viewBox="0 0 24 24"><path d="M3 10h18v10H3z" fill="#fff"/><path d="M3 10a9 5 0 0 1 18 0" fill="#fff" opacity=".85"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#e0a800"/></svg>`,coin:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc83d" stroke="#d99a00" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" stroke="#a87400" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,fire:`<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 0-5 0-8z" fill="#ff6b4a"/></svg>`,star:`<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" fill="#fff"/></svg>`};
  const q=(cls,href,ic,t,sub,rw,done,v)=>`<a class="qt ${cls}${done?" done":""}" href="${href}" data-v="${v||""}"><span class="qi">${IC[ic]}</span><span class="qx"><b>${t}</b><small>${sub}</small></span><span class="qr">${done?"완료!":rw}</span></a>`;
  el.innerHTML=`<div class="hm-grid">
@@ -931,7 +928,7 @@ function petRender(){const el=document.getElementById("petCard");if(!el)return;s
   <div class="qbox"><div id="teamBox"></div><div class="qhead"><h2>오늘의 모험</h2><span class="ring" style="--p:${qDone/3*100}%"><span><b>${qDone}</b>/3</span></span></div>
   ${q("q1","#game","game","오늘의 게임",GAMES[gameIdx()].n,"+20",d.game)}
   ${q("q2","#chant","mic","말씀 녹음하기","말씀 따라 말하기","+10",d.chant)}
-  ${q("q3","#week","heart","이번 주 미션","집에서 1가지","+30",msd)}
+  ${q("q3","#week","heart","대표기도 지원",rp.date||(rp.ap?"지원했어요":"지원하면 날짜가 나와요"),"+30",rp.ap)}
   ${tmBox()}</div>
   <div class="pet-bub"><b class="en" id="petE"></b><span id="petK"></span></div>
   <div class="xpbar"><div class="prog"><i style="width:${pct}%"></i></div><span>${next?`다음 단계 <b>‘${next[1]}’</b>까지 ${next[0]-xp}점`:"최고 단계 달성!"}</span></div>
@@ -1072,13 +1069,14 @@ function showPage(){setTimeout(()=>subNav("show"));const p=petGet(),L=lvOf(p.xp|
  app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="정말 삭제?";return}db.doc("show/"+b.dataset.del).delete().catch(()=>toast("삭제 실패"))})}
 
 const GAMES=[{id:"puzzle",n:"말씀 퍼즐",d:"말씀 단어를 순서대로 눌러요"},{id:"match",n:"성품 짝꿍 찾기",d:"영어 카드와 한글 카드를 짝 지어요"},{id:"quiz",n:"말씀 퀴즈",d:"이번 주 이야기 3문제"},{id:"blank",n:"빈칸 말씀",d:"말씀의 빈칸에 들어갈 단어를 골라요"}];
-const gameIdx=()=>{const d=new Date();d.setHours(0,0,0,0);return Math.round((d-new Date(2026,0,1))/864e5)%GAMES.length};
+const puzOn=()=>cur().w>=4;/* 말씀 퍼즐(순서대로 문장 만들기)은 4주차부터 */
+const gameIdx=()=>{const d=new Date();d.setHours(0,0,0,0);const n=Math.round((d-new Date(2026,0,1))/864e5),pool=puzOn()?[0,1,2,3]:[1,2,3];return pool[n%pool.length]};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const keyWord=t=>{const w=t.split(" ").map(x=>x.replace(/[^A-Za-z']/g,"")).filter(x=>x.length>2);return w.sort((a,b)=>b.length-a.length)[0]||w[0]};
 let gamePlay=null;
 function gamePage(){const ti=gameIdx(),td=dstr(new Date()),p=petGet(),done=p.d&&p.d.date===td&&p.d.game,g=gamePlay??ti,G=GAMES[g],x=M[cur().m];
  app.innerHTML=`<section class="hero"><div class="wrap"><div><h1>오늘의 게임</h1><p>게임은 날마다 바뀌어요. 오늘의 게임을 처음 깨면 <b style="color:var(--sun)">+20점과 코인 20개</b>! 다른 게임은 연습으로 언제든 할 수 있어요.</p>
- <div class="gm-tabs">${GAMES.map((q,i)=>`<button class="shop-tab${i===g?" on":""}" data-g="${i}">${q.n}${i===ti?` · 오늘${done?" 완료":""}`:""}</button>`).join("")}</div></div>
+ <div class="gm-tabs">${GAMES.map((q,i)=>i===0&&!puzOn()&&g!==0?"":`<button class="shop-tab${i===g?" on":""}" data-g="${i}">${q.n}${i===ti?` · 오늘${done?" 완료":""}`:""}</button>`).join("")}</div></div>
  <div class="gm-box" style="--c:${x.c}"><div class="gm-head"><b>${G.n}</b><span class="muted">${G.d}${g===ti?(done?" · 오늘 보상 받음":" · 오늘의 게임 +20"):" · 연습"}</span></div><div id="gArea"></div></div></div></section>`;
  app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gamePlay=+b.dataset.g;gamePage()});
  ({puzzle:gPuzzle,match:gMatch,quiz:gQuiz,blank:gBlank})[G.id]($("#gArea"),x,()=>gWin(g===ti));
@@ -1346,14 +1344,40 @@ function devId(){let d="";try{d=localStorage.getItem("gf-dev")||""}catch(e){}if(
 const hkey=()=>{const c=cur();return "gf-h-"+key(c.m,c.w)};
 function hearted(id){try{return (JSON.parse(localStorage.getItem(hkey())||"[]")).includes(id)}catch(e){return false}}
 function heartMark(id){try{const a=JSON.parse(localStorage.getItem(hkey())||"[]");a.push(id);localStorage.setItem(hkey(),JSON.stringify(a))}catch(e){}}
-function kidSave(){if(!db||!auth||!auth.currentUser)return;clearTimeout(kidT);kidT=setTimeout(()=>{const q=petGet();let raw="";try{raw=localStorage.getItem("gf-pet")||""}catch(e){}if(raw.length>200000)return;if(getName()){const wk=wkNow();db.doc("rank/"+devId()).set({n:getName().slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),look:q.look||{},wk,wx:q.wx&&q.wx.k===wk?q.wx.v|0:0,pk:q.wx&&q.wx.k!==wk?q.wx.k:(q.wxp&&q.wxp.k)||"",pw:q.wx&&q.wx.k!==wk?q.wx.v|0:(q.wxp&&q.wxp.v|0)||0,t:Date.now()}).catch(()=>{})}db.doc("kids/"+devId()).set({n:(getName()||"").slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),coins:q.coins??q.xp??0,streak:q.streak||0,look:q.look||{},t:Date.now(),p:raw}).catch(()=>{})},4000)}
+function kidSave(){if(!db||!auth||!auth.currentUser)return;clearTimeout(kidT);kidT=setTimeout(()=>{const q=petGet();let raw="";try{raw=localStorage.getItem("gf-pet")||""}catch(e){}if(raw.length>200000)return;if(getName()){const wk=wkNow();db.doc("rank/"+devId()).set({n:getName().slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),look:q.look||{},wk,wx:q.wx&&q.wx.k===wk?q.wx.v|0:0,pk:q.wx&&q.wx.k!==wk?q.wx.k:(q.wxp&&q.wxp.k)||"",pw:q.wx&&q.wx.k!==wk?q.wx.v|0:(q.wxp&&q.wxp.v|0)||0,t:Date.now()},{merge:true}).catch(()=>{})}db.doc("kids/"+devId()).set({n:(getName()||"").slice(0,12),uid:auth.currentUser.uid,tm:getTeam(),xp:q.xp||0,lv:lvOf(q.xp||0),coins:q.coins??q.xp??0,streak:q.streak||0,look:q.look||{},t:Date.now(),p:raw}).catch(()=>{})},4000)}
 async function shrinkImg(f){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});let mx=1100,q=.78,d="";for(let k=0;k<5;k++){const sc=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",q);if(d.length<700000)break;mx*=.8;q-=.08}return d}finally{URL.revokeObjectURL(url)}}
 const fbAssets={upload:async f=>({id:await shrinkImg(f)}),delete:async()=>{}};
 function face(look,lv){return `<svg viewBox="24 6 52 52" aria-hidden="true">${goodieG("#3b6fd6",lv||0,{look:look||{}})}</svg>`}
 function onlineDraw(){const L=ONLINE.slice().sort((a,b)=>(b.t||0)-(a.t||0)),me=devId();
  const el=document.getElementById("online");if(el){if(!L.length){el.hidden=true}else{el.hidden=false;const sh=L.slice(0,10);el.innerHTML=`<span class="ol-t"><i></i>지금 함께 모험 중 ${L.length}명</span>${sh.map(k=>`<span class="ol-k">${face(k.lk,k.lv)}<span class="oln"></span></span>`).join("")}${L.length>10?`<span class="ol-more">+${L.length-10}명</span>`:""}`;el.querySelectorAll(".oln").forEach((b,i)=>b.textContent=sh[i].id===me?"나":(sh[i].n||"친구"))}}
  const t=document.getElementById("onlineT");if(t){const c=document.getElementById("onCnt");if(c)c.textContent=L.length+"명";t.innerHTML=L.length?L.map(k=>`<div class="ol-row">${face(k.lk,k.lv)}<div><b class="oln"></b><small>${PGN[k.pg]||"둘러보는 중"} · Lv.${(k.lv|0)+1}</small></div></div>`).join(""):`<p class="muted">지금은 접속한 친구가 없어요.</p>`;t.querySelectorAll(".oln").forEach((b,i)=>b.textContent=(L[i].n||"친구")+(L[i].id===me?" (나)":""))}}
-function kidsDraw(){const t=document.getElementById("kidsT");if(!t)return;if(!KIDS.length){t.innerHTML=`<p class="muted">아직 기록이 없어요.</p>`;return}
+
+/* 대표기도 지원: rank/<기기ID>.ap={on,t}, 순서·제외·첫 예배일은 plan/rep */
+function repStart(){const v=(PLO.rep&&PLO.rep.start)||"2027-01-03";const d=new Date(v+"T00:00:00");return isNaN(d)?new Date(2027,0,3):d}
+function repDate(i){const d=repStart();d.setDate(d.getDate()+7*i);return fmt(d)+"(일)"}
+function repList(){const R=PLO.rep||{},out=R.out||[],ap=(RK||[]).filter(r=>r.ap&&r.ap.on&&!out.includes(r.id)),ids=new Set(ap.map(r=>r.id)),ord=(R.order||[]).filter(id=>ids.has(id)),rest=ap.filter(r=>!ord.includes(r.id)).sort((a,b)=>(a.ap.t||0)-(b.ap.t||0)).map(r=>r.id);return [...ord,...rest].map(id=>ap.find(r=>r.id===id))}
+function repMine(){const me=devId(),L=repList(),i=L.findIndex(r=>r.id===me),r=(RK||[]).find(z=>z.id===me),ap=!!(r&&r.ap&&r.ap.on)||!!petGet().repAp;return{ap,i,date:i>=0?repDate(i):"",next:repDate(L.length)}}
+function repCard(){const R=repMine();if(!R.ap)return `<h3>대표기도 지원 🙏</h3><p class="big">주일 예배 때 앞에 나와 대표기도를 해 볼 친구를 찾아요!</p><p class="ms-tip">한 주에 한 명씩, 지원한 순서대로 날짜가 정해져요. 지금 지원하면 <b>${R.next}</b>에 해요.</p><button class="btn ms-btn" id="repGo">지원하기 +30</button>`;
+ if(R.i<0)return `<h3>대표기도 지원 🙏</h3><p class="big">지원해 줘서 고마워요!</p><p class="ms-tip">대표기도 날짜는 선생님이 알려 주실 거예요.</p>`;
+ return `<h3>대표기도 지원 🙏</h3><p class="big">나는 <b>${R.date}</b>에 대표기도해요!</p><p class="ms-tip">${R.i+1}번째 친구예요. 날짜가 바뀌면 선생님이 알려 주실 거예요. 기도할 내용을 가족과 함께 미리 연습해 봐요.</p>`}
+function repCardDraw(){const e=document.getElementById("repBox");if(e)e.innerHTML=repCard()}
+async function repApply(){if(!db||!auth||!auth.currentUser){toast("인터넷 연결을 확인해 주세요");return}if(!getName()){toast("먼저 홈에서 이름을 저장해 주세요");return}const q=petGet(),b=document.getElementById("repGo");if(b)b.disabled=true;
+ try{await db.doc("rank/"+devId()).set({n:getName().slice(0,12),uid:auth.currentUser.uid,xp:q.xp||0,ap:{on:1,t:Date.now()}},{merge:true})}catch(e){toast("지원하지 못했어요. 잠시 후 다시 해 주세요");if(b)b.disabled=false;return}
+ const p=petGet();let lv=false;if(!p.repAp){p.repAp=1;petSet(p);lv=addXP(30,"대표기도 지원",true)}repCardDraw();const R=repMine();toast(R.date?R.date+"에 대표기도해요!":"지원했어요!");if(lv)levelUp();if(location.hash===""||location.hash==="#home")rerender()}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#repGo"))repApply()});
+function repSave(o){if(!db)return;const R=PLO.rep||{};db.doc("plan/rep").set({order:o.order??R.order??[],out:o.out??R.out??[],start:o.start??R.start??"2027-01-03"}).then(()=>toast("저장했어요")).catch(()=>toast("저장 실패"))}
+function repDraw(){const t=document.getElementById("repT");if(!t)return;const L=repList(),R=PLO.rep||{},out=R.out||[],sI=document.getElementById("repS");if(sI&&!sI.dataset.touched)sI.value=R.start||"2027-01-03";
+ const nm=r=>esc((r.n||"친구")+(r.tm&&teamOf(r.tm)?" · "+teamName(teamOf(r.tm)):""));
+ t.innerHTML=(L.length?`<table class="kt"><tr><th>순서</th><th>날짜</th><th>이름</th><th></th></tr>${L.map((r,i)=>`<tr><td>${i+1}</td><td>${repDate(i)}</td><td>${nm(r)}</td><td style="white-space:nowrap"><button class="btn sm ghost" data-rup="${i}"${i?"":" disabled"}>▲</button> <button class="btn sm ghost" data-rdn="${i}"${i<L.length-1?"":" disabled"}>▼</button> <button class="btn sm ghost" data-rout="${esc(r.id)}">빼기</button></td></tr>`).join("")}</table>`:`<p class="muted">아직 지원한 친구가 없어요.</p>`)
+  +(out.length?`<p class="muted" style="margin-top:10px">뺀 친구: ${out.map(id=>{const r=(RK||[]).find(z=>z.id===id);return `<button class="btn sm ghost" data-rin="${esc(id)}">${esc(r&&r.n||"친구")} 되돌리기</button>`}).join(" ")}</p>`:"");
+ const ids=L.map(r=>r.id);
+ t.querySelectorAll("[data-rup]").forEach(b=>b.onclick=()=>{const i=+b.dataset.rup;[ids[i-1],ids[i]]=[ids[i],ids[i-1]];repSave({order:ids})});
+ t.querySelectorAll("[data-rdn]").forEach(b=>b.onclick=()=>{const i=+b.dataset.rdn;[ids[i+1],ids[i]]=[ids[i],ids[i+1]];repSave({order:ids})});
+ t.querySelectorAll("[data-rout]").forEach(b=>b.onclick=()=>{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="정말 빼기?";return}const id=b.dataset.rout;repSave({order:ids.filter(x=>x!==id),out:[...out.filter(x=>x!==id),id]})});
+ t.querySelectorAll("[data-rin]").forEach(b=>b.onclick=()=>{const id=b.dataset.rin;repSave({order:[...ids,id],out:out.filter(x=>x!==id)})});
+ const sb=document.getElementById("repSB");if(sb)sb.onclick=()=>{const v=(document.getElementById("repS").value||"").trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast("날짜를 골라 주세요");return}if(new Date(v+"T00:00:00").getDay()!==0){toast("일요일을 골라 주세요");return}repSave({start:v,order:ids})};
+ if(sI)sI.oninput=()=>sI.dataset.touched="1"}
+function kidsDraw(){setTimeout(repDraw);const t=document.getElementById("kidsT");if(!t)return;if(!KIDS.length){t.innerHTML=`<p class="muted">아직 기록이 없어요.</p>`;return}
  t.innerHTML=`<p class="muted" style="margin:0 0 8px">우리 교회 아이가 아닌 이름이 보이면 <b>퇴출</b>을 누르세요. 그 기기에서는 앱을 더 쓸 수 없어요.</p><table class="plan-t"><thead><tr><th>이름</th><th>조</th><th>레벨</th><th>코인</th><th>연속 출석</th><th>마지막 접속</th><th></th></tr></thead><tbody>${KIDS.map((k,i)=>`<tr><td class="kn"></td><td>${teamSel("ktm2",k.id,k.tm||"")}</td><td>Lv.${(k.lv|0)+1}</td><td>${k.coins|0}</td><td>${k.streak|0}일</td><td>${k.t?fmt(new Date(k.t))+" "+new Date(k.t).toTimeString().slice(0,5):""}</td><td><button class="btn sm ghost" data-ban="${i}">퇴출</button></td></tr>`).join("")}</tbody></table>`;t.querySelectorAll(".kn").forEach((b,i)=>b.textContent=KIDS[i].n||"(이름 없음)");
  t.querySelectorAll(".ktm2").forEach(sl=>sl.onchange=()=>setKidTeam(sl.dataset.id,sl.value));
  t.querySelectorAll("[data-ban]").forEach(b=>b.onclick=async()=>{const k=KIDS[+b.dataset.ban];if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="정말 퇴출?";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="퇴출"}},4000);return}
@@ -1491,7 +1515,7 @@ function staffPage(){if(!isStaff){app.innerHTML=`<section class="band"><div clas
  <div class="box"><h3>활동사진 올리기</h3><label for="upW">어느 주 사진인가요?</label><select id="upW">${weekOptions(ck)}</select><label for="upC">사진 설명 (선택)</label><input type="text" id="upC" placeholder="예: 노아 방주 만들기 활동"><label for="upF">사진 선택 (여러 장 가능)</label><input type="file" id="upF" accept="image/jpeg,image/png,image/webp" multiple><div class="row"><button class="btn" id="upB">올리기</button><span id="upS" class="ok"></span></div>
  <h3 style="margin-top:16px">이번 주 예배 암호</h3><p class="en" style="font-size:30px;margin:0">${weekCode(ck)}</p></div>
  </div>
- ${admin?`<div class="box" style="margin-top:18px"><h3>교사 코드와 선생님 목록</h3><p class="muted">다른 선생님은 ‘선생님이에요’에서 이름과 이 코드를 넣으면 사진 올리기, 교사 미션, 목소리 녹음을 쓸 수 있어요. 코드가 아이들에게 알려지면 새 코드로 바꿔 주세요(이미 등록된 선생님은 그대로예요).</p><div class="row"><input type="text" id="scC" maxlength="20" autocapitalize="characters" placeholder="예: HAPPY2027" style="flex:1;min-width:140px"><button class="btn" id="scB">코드 저장</button><span id="scS" class="ok"></span></div><h3 style="margin-top:14px">등록된 선생님</h3>${STAFF.length?STAFF.sort((a,b)=>(a.ok-b.ok)||(b.t||0)-(a.t||0)).map(z=>`<div class="tm-i"><div><b class="stn" data-id="${esc(z.id)}"></b><small class="ste" data-id="${esc(z.id)}"></small><select class="stTm" data-id="${esc(z.id)}" style="margin-top:4px">${TEAMS.map(t=>`<option value="${t.id}"${z.tm===t.id?" selected":""}>${teamName(t)}</option>`).join("")}<option value=""${z.tm?"":" selected"}>조 없음</option></select></div><div class="row" style="margin:0">${z.ok?`<span class="tm-ok">사용 중</span><button class="btn sm ghost" data-stoff="${esc(z.id)}">끄기</button>`:`<span class="muted">꺼짐</span><button class="btn sm" data-ston="${esc(z.id)}">다시 켜기</button><button class="btn sm ghost" data-stdel="${esc(z.id)}">삭제</button>`}</div></div>`).join(""):`<p class="muted">아직 등록한 선생님이 없어요.</p>`}</div>`:""}
+ ${admin?`<div class="box" style="margin-top:18px"><h3>교사 코드와 선생님 목록</h3><p class="muted">다른 선생님은 ‘선생님이에요’에서 이름과 이 코드를 넣으면 우리 조 돌보기, 교사 미션, 사진 올리기를 쓸 수 있어요. 코드가 아이들에게 알려지면 새 코드로 바꿔 주세요(이미 등록된 선생님은 그대로예요).</p><div class="row"><input type="text" id="scC" maxlength="20" autocapitalize="characters" placeholder="예: HAPPY2027" style="flex:1;min-width:140px"><button class="btn" id="scB">코드 저장</button><span id="scS" class="ok"></span></div><h3 style="margin-top:14px">등록된 선생님</h3>${STAFF.length?STAFF.sort((a,b)=>(a.ok-b.ok)||(b.t||0)-(a.t||0)).map(z=>`<div class="tm-i"><div><b class="stn" data-id="${esc(z.id)}"></b><small class="ste" data-id="${esc(z.id)}"></small><select class="stTm" data-id="${esc(z.id)}" style="margin-top:4px">${TEAMS.map(t=>`<option value="${t.id}"${z.tm===t.id?" selected":""}>${teamName(t)}</option>`).join("")}<option value=""${z.tm?"":" selected"}>조 없음</option></select></div><div class="row" style="margin:0">${z.ok?`<span class="tm-ok">사용 중</span><button class="btn sm ghost" data-stoff="${esc(z.id)}">끄기</button>`:`<span class="muted">꺼짐</span><button class="btn sm" data-ston="${esc(z.id)}">다시 켜기</button><button class="btn sm ghost" data-stdel="${esc(z.id)}">삭제</button>`}</div></div>`).join(""):`<p class="muted">아직 등록한 선생님이 없어요.</p>`}</div>`:""}
  </div></section>`;
  tmFill(app);onlineDraw();staffTeamDraw();stActDraw();
  app.querySelectorAll(".stn").forEach(b=>{const z=STAFF.find(x=>x.id===b.dataset.id);b.textContent=(z&&z.name)||"선생님"});app.querySelectorAll(".ste").forEach(b=>{const z=STAFF.find(x=>x.id===b.dataset.id);b.textContent=(z&&z.email)||""});
@@ -1518,10 +1542,10 @@ $("#moveB").onclick=()=>{const el=$("#mv");el.hidden=false;el.innerHTML=`<div cl
  db.collection("missions").onSnapshot(q=>{MS=q.docs.map(d=>({id:d.id,...d.data()}));if(/^#(home|staff)?$/.test(location.hash)||location.hash==="")rerender()},()=>{});
  db.doc("settings/main").onSnapshot(s=>{S=s.exists?{...s.data()}:{override:"",notice:""};$("#notice").hidden=!S.notice;$("#noticeText").textContent=S.notice||"";rerender()},()=>{});
  db.collection("weeks").onSnapshot(q=>{HW={};q.docs.forEach(d=>HW[d.id]=d.data());rerender()},()=>{});
- db.collection("plan").onSnapshot(q=>{PLO={};q.docs.forEach(d=>PLO[d.id]=d.data());if(/^#(home|week|plan)?$/.test(location.hash)||location.hash==="")rerender()},()=>{});
+ db.collection("plan").onSnapshot(q=>{PLO={};q.docs.forEach(d=>PLO[d.id]=d.data());repDraw();if(/^#(home|week|plan)?$/.test(location.hash)||location.hash==="")rerender()},()=>{});
  db.collection("show").onSnapshot(q=>{SH=q.docs.map(d=>({id:d.id,...d.data()}));if(location.hash==="#show"||location.hash==="#teacher")rerender()},()=>{});
 
- db.collection("rank").onSnapshot(q=>{RK=q.docs.map(d=>({id:d.id,...d.data()}));RKALL=RK;rankDraw();if(location.hash==="#staff")staffTeamDraw()},()=>{});
+ db.collection("rank").onSnapshot(q=>{RK=q.docs.map(d=>({id:d.id,...d.data()}));RKALL=RK;rankDraw();repCardDraw();repDraw();if(location.hash==="#staff")staffTeamDraw()},()=>{});
  db.doc("teamSet/"+devId()).onSnapshot(d=>{const v=d.exists?d.data().tm:"";if(v&&v!==getTeam()){setTeamLS(v);teamBoxDraw();rankDraw()}},()=>{});
  db.collection("teamMsg").onSnapshot(q=>{TMSG={};q.docs.forEach(d=>TMSG[d.id]=d.data());teamBoxDraw()},()=>{});
  db.collection("cheers").where("to","==",devId()).onSnapshot(q=>{CHEERS=q.docs.map(d=>({id:d.id,...d.data()}));teamBoxDraw()},()=>{});
